@@ -332,6 +332,11 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .store-shell nav { background: rgba(255,254,250,.92) !important; box-shadow: 0 8px 26px rgba(28,54,41,.06) !important; }
 .store-shell nav button { border-radius: 8px !important; }
 .store-shell nav button:hover { transform: translateY(-2px); }
+@media (min-width: 769px) and (max-width: 1100px) {
+  .store-shell nav { overflow: visible !important; }
+  .store-shell .nav-links, .store-shell .nav-user { display: none !important; }
+  .store-shell nav .nav-mob { display: flex !important; margin-left: auto !important; }
+}
 .store-home { animation: pageArrive .65s cubic-bezier(.2,.7,.25,1) both; }
 .market-hero { grid-template-columns: minmax(0, 1.08fr) minmax(280px, .92fr); min-height: 490px; gap: 36px; padding: 48px 52px; border: 1px solid rgba(255,255,255,.18); border-radius: 18px; background: linear-gradient(118deg, #102a20 0%, #1b6345 100%); box-shadow: 0 24px 60px rgba(21,62,43,.18); }
 .market-hero::after { width: 48%; height: 145%; top: -20%; right: -9%; border: 1px solid rgba(255,255,255,.16); border-radius: 0; transform: rotate(22deg); box-shadow: 0 0 0 1px rgba(255,255,255,.07); }
@@ -422,6 +427,11 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 }
 
 @media (max-width: 600px) {
+  .store-auth > div, .admin-login-content { width: 100% !important; min-width: 0; }
+  .store-auth > div > div { min-width: 0; }
+  .store-auth > div > div:last-child { width: 100%; padding: 24px 18px !important; }
+  .store-auth input { min-width: 0; }
+  .store-auth > div > div:first-child > div:nth-child(2) { max-width: 100%; white-space: normal; line-height: 1.4; }
   .market-hero { gap: 24px; padding: 28px 20px; }
   .market-hero h1 { font-size: 39px; }
   .hero-product-stage { height: 270px; }
