@@ -224,6 +224,7 @@ function AuthPage({ onAuth }) {
 function Navbar({ page, setPage, cartCount, user, onLogout, onProfile, favCount, lang, setLang, onVendor, hasVendor, onChat, darkMode, onDarkMode }) {
   const [menuOpen, setMenuOpen] = useState(false);
   return (
+    <>
     <nav style={{ background: "#fff", borderBottom: "1px solid #E8E0FF", padding: "0 16px", display: "flex", alignItems: "center", gap: 8, height: 60, position: "sticky", top: 0, zIndex: 100, boxShadow: "0 2px 12px rgba(107,33,168,0.08)", maxWidth: "100vw", overflow: "hidden" }}>
       {/* Logo */}
       <div onClick={() => { setPage("home"); setMenuOpen(false); }} style={{ cursor: "pointer", display: "flex", alignItems: "center", gap: 8, marginRight: "auto", flexShrink: 0 }}>
@@ -233,7 +234,7 @@ function Navbar({ page, setPage, cartCount, user, onLogout, onProfile, favCount,
 
       {/* Nav links desktop */}
       <div className="nav-links" style={{ display: "flex", gap: 4 }}>
-        {[{ key: "home", label: "Accueil" }, { key: "shop", label: "Boutique" }, { key: "orders", label: "Commandes" }, { key: "tracking", label: "Suivi" }].map(({ key, label }) => (
+        {[{ key: "shop", label: "Boutique" }, { key: "orders", label: "Commandes" }, { key: "tracking", label: "Suivi" }].map(({ key, label }) => (
           <button key={key} onClick={() => setPage(key)} style={{ background: page === key ? "#EDE9FE" : "transparent", color: page === key ? "#6B21A8" : "#6B7280", border: "none", padding: "8px 14px", borderRadius: 99, fontWeight: page === key ? 700 : 500, fontSize: 14 }}>{label}</button>
         ))}
       </div>
@@ -261,23 +262,22 @@ function Navbar({ page, setPage, cartCount, user, onLogout, onProfile, favCount,
 
       {/* Mobile menu button */}
       <div style={{ display: "flex", alignItems: "center", gap: 6, marginLeft: "auto" }} className="nav-mob">
-        <button onClick={() => setMenuOpen(!menuOpen)} style={{ background: "none", border: "none", color: "#6B21A8" }} aria-label="Ouvrir le menu"><Menu size={23} /></button>
+        <button type="button" onClick={() => setMenuOpen(open => !open)} style={{ background: "none", border: "none", color: "#6B21A8" }} aria-label={menuOpen ? "Fermer le menu" : "Ouvrir le menu"} aria-expanded={menuOpen} aria-controls="mobile-dropdown"><Menu size={23} /></button>
       </div>
-
-      {/* Mobile dropdown */}
-      {menuOpen && (
-        <div className="mobile-dropdown" style={{ position: "absolute", top: 64, left: 0, right: 0, background: "#fff", borderBottom: "1px solid #E8E0FF", padding: 16, display: "flex", flexDirection: "column", gap: 4, boxShadow: "0 8px 24px rgba(107,33,168,0.1)", zIndex: 100 }}>
-          {[{ key: "home", label: "Accueil", Icon: House }, { key: "shop", label: "Boutique", Icon: ShoppingBag }, { key: "orders", label: "Commandes", Icon: Package }, { key: "tracking", label: "Suivi", Icon: MapPin }, { key: "cart", label: `Panier${cartCount > 0 ? ` (${cartCount})` : ""}`, Icon: ShoppingCart }, { key: "favorites", label: `Favoris${favCount > 0 ? ` (${favCount})` : ""}`, Icon: Heart }].map(({ key, label, Icon }) => (
-            <button key={key} onClick={() => { setPage(key); setMenuOpen(false); }} className="mobile-nav-link" style={{ background: page === key ? "#EDE9FE" : "transparent", color: page === key ? "#6B21A8" : "#1A0A2E", border: "none", padding: "12px 16px", borderRadius: 10, fontWeight: page === key ? 700 : 400, fontSize: 15, textAlign: "left" }}><Icon size={17} /> {label}</button>
-          ))}
-          <button onClick={() => { onVendor(); setMenuOpen(false); }} className="mobile-nav-link" style={{ background: "linear-gradient(135deg, #6B21A8, #4C1D95)", color: "#fff", border: "none", padding: "12px 16px", borderRadius: 10, fontWeight: 700, fontSize: 15, textAlign: "left" }}><Store size={17} /> {hasVendor ? "Ma boutique" : "Vendre"}</button>
-          <button onClick={() => { onProfile(); setMenuOpen(false); }} className="mobile-nav-link" style={{ background: "#F5F2FF", color: "#6B21A8", border: "none", padding: "12px 16px", borderRadius: 10, fontWeight: 600, fontSize: 15, textAlign: "left" }}><UserRound size={17} /> Mon profil</button>
-          <button onClick={() => { onChat(); setMenuOpen(false); }} className="mobile-nav-link" style={{ background: "#F5F2FF", color: "#6B21A8", border: "none", padding: "12px 16px", borderRadius: 10, fontWeight: 600, fontSize: 15, textAlign: "left" }}><MessageCircle size={17} /> Chat vendeurs</button>
-          <button onClick={() => { onDarkMode(); setMenuOpen(false); }} className="mobile-nav-link" style={{ background: "#F5F2FF", color: "#6B21A8", border: "none", padding: "12px 16px", borderRadius: 10, fontWeight: 600, fontSize: 15, textAlign: "left" }}>{darkMode ? <Sun size={17} /> : <Moon size={17} />} {darkMode ? "Mode clair" : "Mode sombre"}</button>
-          <button onClick={() => { onLogout(); setMenuOpen(false); }} className="mobile-nav-link" style={{ background: "none", border: "none", color: "#DC2626", padding: "12px 16px", fontSize: 15, textAlign: "left" }}><LogOut size={17} /> Déconnexion</button>
-        </div>
-      )}
-       </nav>
+    </nav>
+    {menuOpen && (
+      <div id="mobile-dropdown" className="mobile-dropdown" style={{ position: "fixed", top: 76, left: 0, right: 0, background: "#fff", borderBottom: "1px solid #E8E0FF", padding: 16, display: "flex", flexDirection: "column", gap: 4, boxShadow: "0 8px 24px rgba(107,33,168,0.1)", zIndex: 300 }}>
+        {[{ key: "shop", label: "Boutique", Icon: ShoppingBag }, { key: "orders", label: "Commandes", Icon: Package }, { key: "tracking", label: "Suivi", Icon: MapPin }, { key: "cart", label: `Panier${cartCount > 0 ? ` (${cartCount})` : ""}`, Icon: ShoppingCart }, { key: "favorites", label: `Favoris${favCount > 0 ? ` (${favCount})` : ""}`, Icon: Heart }].map(({ key, label, Icon }) => (
+          <button key={key} onClick={() => { setPage(key); setMenuOpen(false); }} className="mobile-nav-link" style={{ background: page === key ? "#EDE9FE" : "transparent", color: page === key ? "#6B21A8" : "#1A0A2E", border: "none", padding: "12px 16px", borderRadius: 10, fontWeight: page === key ? 700 : 400, fontSize: 15, textAlign: "left" }}><Icon size={17} /> {label}</button>
+        ))}
+        <button onClick={() => { onVendor(); setMenuOpen(false); }} className="mobile-nav-link" style={{ background: "linear-gradient(135deg, #6B21A8, #4C1D95)", color: "#fff", border: "none", padding: "12px 16px", borderRadius: 10, fontWeight: 700, fontSize: 15, textAlign: "left" }}><Store size={17} /> {hasVendor ? "Ma boutique" : "Vendre"}</button>
+        <button onClick={() => { onProfile(); setMenuOpen(false); }} className="mobile-nav-link" style={{ background: "#F5F2FF", color: "#6B21A8", border: "none", padding: "12px 16px", borderRadius: 10, fontWeight: 600, fontSize: 15, textAlign: "left" }}><UserRound size={17} /> Mon profil</button>
+        <button onClick={() => { onChat(); setMenuOpen(false); }} className="mobile-nav-link" style={{ background: "#F5F2FF", color: "#6B21A8", border: "none", padding: "12px 16px", borderRadius: 10, fontWeight: 600, fontSize: 15, textAlign: "left" }}><MessageCircle size={17} /> Chat vendeurs</button>
+        <button onClick={() => { onDarkMode(); setMenuOpen(false); }} className="mobile-nav-link" style={{ background: "#F5F2FF", color: "#6B21A8", border: "none", padding: "12px 16px", borderRadius: 10, fontWeight: 600, fontSize: 15, textAlign: "left" }}>{darkMode ? <Sun size={17} /> : <Moon size={17} />} {darkMode ? "Mode clair" : "Mode sombre"}</button>
+        <button onClick={() => { onLogout(); setMenuOpen(false); }} className="mobile-nav-link" style={{ background: "none", border: "none", color: "#DC2626", padding: "12px 16px", fontSize: 15, textAlign: "left" }}><LogOut size={17} /> Déconnexion</button>
+      </div>
+    )}
+    </>
     
   )
 }
@@ -285,11 +285,6 @@ function Navbar({ page, setPage, cartCount, user, onLogout, onProfile, favCount,
 // ── Bottom Navigation (mobile) ────────────────────────────────────
 function BottomNav({ page, setPage, cartCount, favCount, onProfile }) {
   const items = [
-    { key: "home", label: "Accueil", icon: (active) => (
-      <svg width="24" height="24" viewBox="0 0 24 24" fill={active ? "#6B21A8" : "none"} stroke={active ? "#6B21A8" : "#9CA3AF"} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>
-      </svg>
-    )},
     { key: "shop", label: "Catalogue", icon: (active) => (
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke={active ? "#6B21A8" : "#9CA3AF"} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
         <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/>

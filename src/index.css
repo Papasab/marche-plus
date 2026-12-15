@@ -336,6 +336,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .store-shell nav { overflow: visible !important; }
   .store-shell .nav-links, .store-shell .nav-user { display: none !important; }
   .store-shell nav .nav-mob { display: flex !important; margin-left: auto !important; }
+  .store-shell .mobile-dropdown { display: flex !important; max-height: calc(100vh - 76px); overflow-y: auto; }
 }
 .store-home { animation: pageArrive .65s cubic-bezier(.2,.7,.25,1) both; }
 .market-hero { grid-template-columns: minmax(0, 1.08fr) minmax(280px, .92fr); min-height: 490px; gap: 36px; padding: 48px 52px; border: 1px solid rgba(255,255,255,.18); border-radius: 18px; background: linear-gradient(118deg, #102a20 0%, #1b6345 100%); box-shadow: 0 24px 60px rgba(21,62,43,.18); }
