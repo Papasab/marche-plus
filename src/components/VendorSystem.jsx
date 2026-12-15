@@ -1,5 +1,4 @@
 import { useState, useEffect, useRef } from "react";
-import { BarChart3, CircleCheck, CircleDollarSign, Clock3, MessageCircle, Package, QrCode, Search, ShoppingBag, Store, Tag } from "lucide-react";
 
 const fmt = (n) => new Intl.NumberFormat("fr-FR").format(n) + " FCFA";
 const slugify = (s) => s.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
@@ -218,10 +217,10 @@ export function VendorDashboard({ supabase, vendor, onBack, user }) {
   const copyLink = () => { navigator.clipboard.writeText(shopUrl); setCopied(true); setTimeout(() => setCopied(false), 2000); };
 
   const TABS = [
-    { key: "overview", label: "Vue d'ensemble", icon: BarChart3 },
-    { key: "products", label: "Mes produits", icon: Package },
-    { key: "orders", label: "Commandes", icon: Store },
-    { key: "messages", label: "Messages", icon: MessageCircle, badge: unreadCount },
+    { key: "overview", label: "Vue d'ensemble", icon: "📊" },
+    { key: "products", label: "Mes produits", icon: "🛍️" },
+    { key: "orders", label: "Commandes", icon: "📦" },
+    { key: "messages", label: "Messages", icon: "💬", badge: unreadCount },
   ];
 
   return (
@@ -239,7 +238,7 @@ export function VendorDashboard({ supabase, vendor, onBack, user }) {
         <button onClick={onBack} style={{ background: "rgba(255,255,255,0.15)", border: "none", color: "#fff", padding: "7px 14px", borderRadius: 99, fontSize: 13, cursor: "pointer", marginBottom: 16, fontWeight: 600 }}>← Retour à Marché+</button>
         <div style={{ display: "flex", alignItems: "center", gap: 16, flexWrap: "wrap" }}>
           <div style={{ width: 60, height: 60, borderRadius: "50%", background: "rgba(255,255,255,0.2)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 26, flexShrink: 0, overflow: "hidden", border: "3px solid rgba(255,255,255,0.4)" }}>
-            {vendor.logo ? <img src={vendor.logo} alt={`Logo de ${vendor.nom_boutique}`} style={{ width: "100%", height: "100%", objectFit: "cover" }} /> : <Store size={26} aria-label="Boutique sans logo personnalisé" />}
+            {vendor.logo ? <img src={vendor.logo} alt={`Logo de ${vendor.nom_boutique}`} style={{ width: "100%", height: "100%", objectFit: "cover" }} /> : "🏪"}
           </div>
           <div style={{ flex: 1 }}>
             <div style={{ fontSize: 11, opacity: 0.7, textTransform: "uppercase", letterSpacing: ".1em", marginBottom: 4 }}>Votre boutique</div>
@@ -256,7 +255,7 @@ export function VendorDashboard({ supabase, vendor, onBack, user }) {
             WhatsApp
           </button>
           <button onClick={() => window.open(`https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${encodeURIComponent(shopUrl)}`, "_blank")} style={{ background: "rgba(255,255,255,0.15)", border: "none", color: "#fff", padding: "5px 12px", borderRadius: 6, fontSize: 12, fontWeight: 600, cursor: "pointer", flexShrink: 0 }}>
-            <QrCode size={16} /> QR Code
+            📱 QR Code
           </button>
         </div>
       </div>
@@ -270,7 +269,7 @@ export function VendorDashboard({ supabase, vendor, onBack, user }) {
             borderBottom: `2.5px solid ${tab === t.key ? "#6B21A8" : "transparent"}`,
             fontSize: 13, cursor: "pointer", marginBottom: -1, display: "flex", alignItems: "center", gap: 6,
           }}>
-            <t.icon size={16} /> {t.label}
+            {t.icon} {t.label}
             {t.badge > 0 && <span style={{ background: "#DC2626", color: "#fff", fontSize: 10, fontWeight: 700, padding: "1px 6px", borderRadius: 99 }}>{t.badge}</span>}
           </button>
         ))}
@@ -672,7 +671,7 @@ export function VendorShopPage({ supabase, slug, onAdd, onBack }) {
       <div style={{ background: "linear-gradient(135deg, #4C1D95, #6B21A8, #D4AF37)", padding: "32px 20px", color: "#fff", textAlign: "center", position: "relative" }}>
         <button onClick={onBack} style={{ position: "absolute", top: 16, left: 16, background: "rgba(255,255,255,0.15)", border: "none", color: "#fff", padding: "7px 14px", borderRadius: 99, fontSize: 13, cursor: "pointer", fontWeight: 600 }}>← Marché+</button>
         <div style={{ width: 80, height: 80, borderRadius: "50%", background: "rgba(255,255,255,0.2)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 36, margin: "0 auto 16px", overflow: "hidden", border: "3px solid rgba(255,255,255,0.4)" }}>
-          {vendor.logo ? <img src={vendor.logo} alt={`Logo de ${vendor.nom_boutique}`} style={{ width: "100%", height: "100%", objectFit: "cover" }} /> : <Store size={32} aria-label="Boutique sans logo personnalisé" />}
+          {vendor.logo ? <img src={vendor.logo} alt={`Logo de ${vendor.nom_boutique}`} style={{ width: "100%", height: "100%", objectFit: "cover" }} /> : "🏪"}
         </div>
         <h1 style={{ fontWeight: 900, fontSize: 26, marginBottom: 8, display: "flex", alignItems: "center", gap: 10 }}>
           {vendor.nom_boutique}
@@ -701,8 +700,8 @@ export function VendorShopPage({ supabase, slug, onAdd, onBack }) {
                 onMouseEnter={e => { e.currentTarget.style.transform = "translateY(-4px)"; e.currentTarget.style.boxShadow = "0 12px 30px rgba(107,33,168,0.15)"; }}
                 onMouseLeave={e => { e.currentTarget.style.transform = "none"; e.currentTarget.style.boxShadow = "0 2px 8px rgba(107,33,168,0.06)"; }}>
                 <div style={{ height: 200, background: "#F5F2FF", overflow: "hidden", position: "relative" }}>
-                  {p.image ? <img src={p.image} alt={p.name} style={{ width: "100%", height: "100%", objectFit: "cover" }} /> : <div style={{ width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center" }}><ShoppingBag size={48} /></div>}
-                  {p.reduction > 0 && <div style={{ position: "absolute", top: 10, left: 10, display: "flex", alignItems: "center", gap: 4, background: "#DC2626", color: "#fff", fontSize: 11, fontWeight: 700, padding: "4px 10px", borderRadius: 99 }}><Tag size={12} /> -{p.reduction}%</div>}
+                  {p.image ? <img src={p.image} alt={p.name} style={{ width: "100%", height: "100%", objectFit: "cover" }} /> : <div style={{ width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 56 }}>🛍️</div>}
+                  {p.reduction > 0 && <div style={{ position: "absolute", top: 10, left: 10, display: "flex", alignItems: "center", gap: 4, background: "#DC2626", color: "#fff", fontSize: 11, fontWeight: 700, padding: "4px 10px", borderRadius: 99 }}>🏷️ -{p.reduction}%</div>}
                   {p.stock < 10 && <div style={{ position: "absolute", top: 10, right: 10, background: "rgba(220,38,38,0.9)", color: "#fff", fontSize: 10, fontWeight: 700, padding: "3px 8px", borderRadius: 99 }}>Stock limité</div>}
                 </div>
                 <div style={{ padding: "16px" }}>

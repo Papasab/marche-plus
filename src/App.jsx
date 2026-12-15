@@ -1,6 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { createClient } from "@supabase/supabase-js";
-import { Heart, LogOut, MapPin, Menu, MessageCircle, Moon, Package, ShoppingBag, ShoppingCart, Store, Sun, UserRound } from "lucide-react";
 import { VendorRegister, VendorDashboard, VendorShopPage } from "./components/VendorSystem";
 
 const SUPABASE_URL  = import.meta.env.VITE_SUPABASE_URL;
@@ -241,40 +240,40 @@ function Navbar({ page, setPage, cartCount, user, onLogout, onProfile, favCount,
 
       {/* Actions desktop */}
       <div className="nav-user" style={{ display: "flex", alignItems: "center", gap: 8 }}>
-        <button onClick={onChat} className="nav-icon-button" style={{ background: "#F5F2FF", color: "#6B21A8", border: "none", padding: "8px 14px", borderRadius: 99, fontWeight: 600, fontSize: 13 }}><MessageCircle size={16} /> Chat</button>
+        <button onClick={onChat} className="nav-icon-button" style={{ background: "#F5F2FF", color: "#6B21A8", border: "none", padding: "8px 14px", borderRadius: 99, fontWeight: 600, fontSize: 13 }}>💬 Chat</button>
         <button onClick={onVendor} style={{ background: hasVendor ? "#D1FAE5" : "linear-gradient(135deg, #6B21A8, #4C1D95)", color: hasVendor ? "#059669" : "#fff", border: "none", padding: "8px 14px", borderRadius: 99, fontSize: 13, fontWeight: 600 }}>
-          <Store size={16} /> {hasVendor ? "Ma boutique" : "Vendre"}
+          🏪 {hasVendor ? "Ma boutique" : "Vendre"}
         </button>
         <button onClick={() => setPage("cart")} style={{ position: "relative", background: cartCount > 0 ? "#6B21A8" : "#F5F2FF", color: cartCount > 0 ? "#fff" : "#6B21A8", border: "none", padding: "8px 14px", borderRadius: 99, fontWeight: 700, fontSize: 14 }}>
-          <ShoppingCart size={17} aria-label="Panier" /> {cartCount > 0 && cartCount}
+          🛒 {cartCount > 0 && cartCount}
         </button>
         <button onClick={() => setPage("favorites")} style={{ background: "#F5F2FF", color: "#6B21A8", border: "none", padding: "8px 12px", borderRadius: 99, fontSize: 16 }}>
-          <Heart size={17} fill={favCount > 0 ? "currentColor" : "none"} aria-label="Favoris" /> {favCount > 0 && <span style={{ fontSize: 12 }}>{favCount}</span>}
+          {favCount > 0 ? "❤️" : "🤍"} {favCount > 0 && <span style={{ fontSize: 12 }}>{favCount}</span>}
         </button>
         <button onClick={onProfile} style={{ background: "#EDE9FE", color: "#6B21A8", border: "none", padding: "8px 14px", borderRadius: 99, fontWeight: 600, fontSize: 13 }}>
-          <UserRound size={16} /> {user?.email?.split("@")[0]}
+          👤 {user?.email?.split("@")[0]}
         </button>
         <button onClick={onDarkMode} style={{ background: darkMode ? "#D4AF37" : "#F5F2FF", color: darkMode ? "#1A0A2E" : "#6B21A8", border: "none", width: 36, height: 36, borderRadius: "50%", fontSize: 16, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" }}>
-          {darkMode ? <Sun size={17} aria-label="Mode clair" /> : <Moon size={17} aria-label="Mode sombre" />}
+          {darkMode ? "☀️" : "🌙"}
         </button>
-        <button onClick={onLogout} className="nav-icon-button" style={{ background: "none", border: "none", color: "#9CA3AF", fontSize: 13, cursor: "pointer" }}><LogOut size={15} /> Déconnexion</button>
+        <button onClick={onLogout} className="nav-icon-button" style={{ background: "none", border: "none", color: "#9CA3AF", fontSize: 13, cursor: "pointer" }}>🚪 Déconnexion</button>
       </div>
 
       {/* Mobile menu button */}
       <div style={{ display: "flex", alignItems: "center", gap: 6, marginLeft: "auto" }} className="nav-mob">
-        <button type="button" onClick={() => setMenuOpen(open => !open)} style={{ background: "none", border: "none", color: "#6B21A8" }} aria-label={menuOpen ? "Fermer le menu" : "Ouvrir le menu"} aria-expanded={menuOpen} aria-controls="mobile-dropdown"><Menu size={23} /></button>
+        <button type="button" onClick={() => setMenuOpen(open => !open)} style={{ background: "none", border: "none", color: "#6B21A8" }} aria-label={menuOpen ? "Fermer le menu" : "Ouvrir le menu"} aria-expanded={menuOpen} aria-controls="mobile-dropdown">☰</button>
       </div>
     </nav>
     {menuOpen && (
       <div id="mobile-dropdown" className="mobile-dropdown" style={{ position: "fixed", top: 76, left: 0, right: 0, background: "#fff", borderBottom: "1px solid #E8E0FF", padding: 16, display: "flex", flexDirection: "column", gap: 4, boxShadow: "0 8px 24px rgba(107,33,168,0.1)", zIndex: 300 }}>
-        {[{ key: "shop", label: "Boutique", Icon: ShoppingBag }, { key: "orders", label: "Commandes", Icon: Package }, { key: "tracking", label: "Suivi", Icon: MapPin }, { key: "cart", label: `Panier${cartCount > 0 ? ` (${cartCount})` : ""}`, Icon: ShoppingCart }, { key: "favorites", label: `Favoris${favCount > 0 ? ` (${favCount})` : ""}`, Icon: Heart }].map(({ key, label, Icon }) => (
-          <button key={key} onClick={() => { setPage(key); setMenuOpen(false); }} className="mobile-nav-link" style={{ background: page === key ? "#EDE9FE" : "transparent", color: page === key ? "#6B21A8" : "#1A0A2E", border: "none", padding: "12px 16px", borderRadius: 10, fontWeight: page === key ? 700 : 400, fontSize: 15, textAlign: "left" }}><Icon size={17} /> {label}</button>
+        {[{ key: "shop", label: "Boutique", icon: "🛍️" }, { key: "orders", label: "Commandes", icon: "📦" }, { key: "tracking", label: "Suivi", icon: "📍" }, { key: "cart", label: `Panier${cartCount > 0 ? ` (${cartCount})` : ""}`, icon: "🛒" }, { key: "favorites", label: `Favoris${favCount > 0 ? ` (${favCount})` : ""}`, icon: "❤️" }].map(({ key, label, icon }) => (
+          <button key={key} onClick={() => { setPage(key); setMenuOpen(false); }} className="mobile-nav-link" style={{ background: page === key ? "#EDE9FE" : "transparent", color: page === key ? "#6B21A8" : "#1A0A2E", border: "none", padding: "12px 16px", borderRadius: 10, fontWeight: page === key ? 700 : 400, fontSize: 15, textAlign: "left" }}>{icon} {label}</button>
         ))}
-        <button onClick={() => { onVendor(); setMenuOpen(false); }} className="mobile-nav-link" style={{ background: "linear-gradient(135deg, #6B21A8, #4C1D95)", color: "#fff", border: "none", padding: "12px 16px", borderRadius: 10, fontWeight: 700, fontSize: 15, textAlign: "left" }}><Store size={17} /> {hasVendor ? "Ma boutique" : "Vendre"}</button>
-        <button onClick={() => { onProfile(); setMenuOpen(false); }} className="mobile-nav-link" style={{ background: "#F5F2FF", color: "#6B21A8", border: "none", padding: "12px 16px", borderRadius: 10, fontWeight: 600, fontSize: 15, textAlign: "left" }}><UserRound size={17} /> Mon profil</button>
-        <button onClick={() => { onChat(); setMenuOpen(false); }} className="mobile-nav-link" style={{ background: "#F5F2FF", color: "#6B21A8", border: "none", padding: "12px 16px", borderRadius: 10, fontWeight: 600, fontSize: 15, textAlign: "left" }}><MessageCircle size={17} /> Chat vendeurs</button>
-        <button onClick={() => { onDarkMode(); setMenuOpen(false); }} className="mobile-nav-link" style={{ background: "#F5F2FF", color: "#6B21A8", border: "none", padding: "12px 16px", borderRadius: 10, fontWeight: 600, fontSize: 15, textAlign: "left" }}>{darkMode ? <Sun size={17} /> : <Moon size={17} />} {darkMode ? "Mode clair" : "Mode sombre"}</button>
-        <button onClick={() => { onLogout(); setMenuOpen(false); }} className="mobile-nav-link" style={{ background: "none", border: "none", color: "#DC2626", padding: "12px 16px", fontSize: 15, textAlign: "left" }}><LogOut size={17} /> Déconnexion</button>
+        <button onClick={() => { onVendor(); setMenuOpen(false); }} className="mobile-nav-link" style={{ background: "linear-gradient(135deg, #6B21A8, #4C1D95)", color: "#fff", border: "none", padding: "12px 16px", borderRadius: 10, fontWeight: 700, fontSize: 15, textAlign: "left" }}>🏪 {hasVendor ? "Ma boutique" : "Vendre"}</button>
+        <button onClick={() => { onProfile(); setMenuOpen(false); }} className="mobile-nav-link" style={{ background: "#F5F2FF", color: "#6B21A8", border: "none", padding: "12px 16px", borderRadius: 10, fontWeight: 600, fontSize: 15, textAlign: "left" }}>👤 Mon profil</button>
+        <button onClick={() => { onChat(); setMenuOpen(false); }} className="mobile-nav-link" style={{ background: "#F5F2FF", color: "#6B21A8", border: "none", padding: "12px 16px", borderRadius: 10, fontWeight: 600, fontSize: 15, textAlign: "left" }}>💬 Chat vendeurs</button>
+        <button onClick={() => { onDarkMode(); setMenuOpen(false); }} className="mobile-nav-link" style={{ background: "#F5F2FF", color: "#6B21A8", border: "none", padding: "12px 16px", borderRadius: 10, fontWeight: 600, fontSize: 15, textAlign: "left" }}>{darkMode ? "☀️" : "🌙"} {darkMode ? "Mode clair" : "Mode sombre"}</button>
+        <button onClick={() => { onLogout(); setMenuOpen(false); }} className="mobile-nav-link" style={{ background: "none", border: "none", color: "#DC2626", padding: "12px 16px", fontSize: 15, textAlign: "left" }}>🚪 Déconnexion</button>
       </div>
     )}
     </>
@@ -285,26 +284,10 @@ function Navbar({ page, setPage, cartCount, user, onLogout, onProfile, favCount,
 // ── Bottom Navigation (mobile) ────────────────────────────────────
 function BottomNav({ page, setPage, cartCount, favCount, onProfile }) {
   const items = [
-    { key: "shop", label: "Catalogue", icon: (active) => (
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke={active ? "#6B21A8" : "#9CA3AF"} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/>
-      </svg>
-    )},
-    { key: "cart", label: "Panier", icon: (active) => (
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke={active ? "#6B21A8" : "#9CA3AF"} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 001.98 1.61h9.72a2 2 0 001.98-1.61L23 6H6"/>
-      </svg>
-    ), badge: cartCount },
-    { key: "favorites", label: "Favoris", icon: (active) => (
-      <svg width="24" height="24" viewBox="0 0 24 24" fill={active ? "#6B21A8" : "none"} stroke={active ? "#6B21A8" : "#9CA3AF"} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/>
-      </svg>
-    ), badge: favCount },
-    { key: "profile", label: "Compte", icon: (active) => (
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke={active ? "#6B21A8" : "#9CA3AF"} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/>
-      </svg>
-    )},
+    { key: "shop", label: "Catalogue", icon: "🛍️" },
+    { key: "cart", label: "Panier", icon: "🛒", badge: cartCount },
+    { key: "favorites", label: "Favoris", icon: "❤️", badge: favCount },
+    { key: "profile", label: "Compte", icon: "👤" },
   ];
   return (
     <div className="bottom-nav" style={{ display: "flex", justifyContent: "space-around", alignItems: "center", padding: "8px 16px 16px", background: "rgba(255,255,255,0.85)", backdropFilter: "blur(20px)", borderTop: "1px solid rgba(107,33,168,0.08)" }}>
@@ -314,7 +297,7 @@ function BottomNav({ page, setPage, cartCount, favCount, onProfile }) {
           <button key={item.key} onClick={() => item.key === "profile" ? onProfile() : setPage(item.key)}
             style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 4, background: "none", border: "none", cursor: "pointer", position: "relative", padding: "6px 12px", borderRadius: 14, transition: "all .2s" }}>
             <div style={{ position: "relative" }}>
-              {item.icon(active)}
+              <span style={{ fontSize: 22, lineHeight: 1 }}>{item.icon}</span>
               {item.badge > 0 && (
                 <span style={{ position: "absolute", top: -4, right: -6, background: "#D4AF37", color: "#1A0A2E", width: 18, height: 18, borderRadius: "50%", fontSize: 10, fontWeight: 800, display: "flex", alignItems: "center", justifyContent: "center" }}>{item.badge}</span>
               )}
@@ -570,7 +553,7 @@ function HomePage({ products, onSelect, onAdd, isFavorite, onToggleFav, setPage,
         <div className="seller-grid">
           {(boutiques.length ? boutiques : [{ id: "default", nom_boutique: "Les vendeurs Marché+", description: "Une sélection locale de qualité", logo: "" }]).map(v => (
             <div className="seller-card" key={v.id}>
-              <div className="seller-avatar">{v.logo ? <img src={v.logo} alt={`Logo de ${v.nom_boutique}`} /> : <Store size={23} aria-label="Boutique sans logo personnalisé" />}</div>
+              <div className="seller-avatar">{v.logo ? <img src={v.logo} alt={`Logo de ${v.nom_boutique}`} /> : "🏪"}</div>
               <div><h3>{v.nom_boutique || "Boutique partenaire"}</h3><p>{v.description || "Produits sélectionnés avec soin"}</p><small>✓ Vendeur vérifié · Mali</small></div>
               <span className="seller-arrow">↗</span>
             </div>
@@ -1497,7 +1480,7 @@ function ChatPage({ user, supabase, onBack }) {
               vendeurs.map(v => (
                 <div key={v.id} onClick={() => setSelectedVendeur(v)} style={{ padding: "12px 16px", borderBottom: "1px solid #F5F2FF", cursor: "pointer", background: selectedVendeur?.id === v.id ? "#EDE9FE" : "transparent", display: "flex", alignItems: "center", gap: 10 }}>
                   <div style={{ width: 36, height: 36, borderRadius: "50%", background: "linear-gradient(135deg, #6B21A8, #D4AF37)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 16, flexShrink: 0, overflow: "hidden" }}>
-                    {v.logo ? <img src={v.logo} alt={`Logo de ${v.nom_boutique}`} style={{ width: "100%", height: "100%", objectFit: "cover" }} /> : <Store size={18} aria-label="Boutique sans logo personnalisé" />}
+                    {v.logo ? <img src={v.logo} alt={`Logo de ${v.nom_boutique}`} style={{ width: "100%", height: "100%", objectFit: "cover" }} /> : "🏪"}
                   </div>
                   <div>
                     <div style={{ fontWeight: 600, fontSize: 13 }}>{v.nom_boutique}</div>
@@ -1516,7 +1499,7 @@ function ChatPage({ user, supabase, onBack }) {
             <>
               <div style={{ padding: "14px 16px", borderBottom: "1px solid #E8E0FF", display: "flex", alignItems: "center", gap: 10 }}>
                 <div style={{ width: 36, height: 36, borderRadius: "50%", background: "linear-gradient(135deg, #6B21A8, #D4AF37)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 16, overflow: "hidden" }}>
-                  {selectedVendeur.logo ? <img src={selectedVendeur.logo} alt={`Logo de ${selectedVendeur.nom_boutique}`} style={{ width: "100%", height: "100%", objectFit: "cover" }} /> : <Store size={18} aria-label="Boutique sans logo personnalisé" />}
+                  {selectedVendeur.logo ? <img src={selectedVendeur.logo} alt={`Logo de ${selectedVendeur.nom_boutique}`} style={{ width: "100%", height: "100%", objectFit: "cover" }} /> : "🏪"}
                 </div>
                 <div>
                   <div style={{ fontWeight: 700, fontSize: 15 }}>{selectedVendeur.nom_boutique}</div>

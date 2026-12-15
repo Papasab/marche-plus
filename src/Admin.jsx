@@ -1,7 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { createClient } from "@supabase/supabase-js";
 import { AreaChart, Area, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from "recharts";
-import { BarChart3, Bell, CircleDollarSign, CircleHelp, CircleCheck, Clock3, FileText, Menu, Package, Store, Tag, Truck, UsersRound } from "lucide-react";
 
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL;
 const SUPABASE_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY || import.meta.env.VITE_SUPABASE_KEY;
@@ -645,18 +644,18 @@ Merci de votre confiance ! 🛍
   );
 
   const TABS = [
-    { key: "overview", label: "Dashboard", icon: BarChart3 },
-    { key: "products", label: "Produits", icon: Package },
-    { key: "orders", label: "Commandes", icon: FileText, badge: pendingOrders },
-    { key: "vendors", label: "Vendeurs", icon: Store },
-    { key: "users", label: "Utilisateurs", icon: UsersRound },
-    { key: "faq", label: "FAQ / Contact", icon: CircleHelp },
-    { key: "rapport", label: "Rapport mensuel", icon: FileText },
-    { key: "livreurs", label: "Livreurs", icon: Truck },
-    { key: "promos", label: "Codes promo", icon: Tag },
-    { key: "flashsale", label: "Flash Sales", icon: Bell },
-    { key: "annonces", label: "Annonces", icon: Bell },
-    { key: "livraison", label: "Livraisons", icon: Truck },
+    { key: "overview", label: "Dashboard", icon: "📊" },
+    { key: "products", label: "Produits", icon: "📦" },
+    { key: "orders", label: "Commandes", icon: "🧾", badge: pendingOrders },
+    { key: "vendors", label: "Vendeurs", icon: "🏪" },
+    { key: "users", label: "Utilisateurs", icon: "👥" },
+    { key: "faq", label: "FAQ / Contact", icon: "❓" },
+    { key: "rapport", label: "Rapport mensuel", icon: "📈" },
+    { key: "livreurs", label: "Livreurs", icon: "🚚" },
+    { key: "promos", label: "Codes promo", icon: "🏷️" },
+    { key: "flashsale", label: "Flash Sales", icon: "⚡" },
+    { key: "annonces", label: "Annonces", icon: "📢" },
+    { key: "livraison", label: "Livraisons", icon: "🚚" },
   ];
 
   return (
@@ -671,7 +670,7 @@ Merci de votre confiance ! 🛍
 
       {/* Header */}
       <header style={{ background: "#1a1a1a", height: 62, display: "flex", alignItems: "center", padding: "0 24px", gap: 16, position: "fixed", top: 0, left: 0, right: 0, zIndex: 200, boxShadow: "0 2px 12px rgba(0,0,0,0.3)" }}>
-        <button className="admin-mobile-toggle" onClick={() => setMobileMenuOpen(open => !open)} aria-label="Ouvrir le menu administrateur"><Menu size={22} /></button>
+        <button className="admin-mobile-toggle" onClick={() => setMobileMenuOpen(open => !open)} aria-label="Ouvrir le menu administrateur">☰</button>
         <div style={{ display: "flex", alignItems: "center", gap: 10, marginRight: "auto" }}>
           <img src="/logo.png" alt="Logo Marché+" style={{ width: 34, height: 34, borderRadius: 8, objectFit: "cover" }} />
           <div>
@@ -682,7 +681,7 @@ Merci de votre confiance ! 🛍
 
         {pendingOrders > 0 && (
           <div style={{ background: "#FF6B00", color: "#fff", fontSize: 12, fontWeight: 700, padding: "5px 12px", borderRadius: 99, cursor: "pointer" }} onClick={() => setTab("orders")}>
-            <Bell size={14} /> {pendingOrders} en attente
+            🔔 {pendingOrders} en attente
           </div>
         )}
 
@@ -695,7 +694,7 @@ Merci de votre confiance ! 🛍
 
       {mobileMenuOpen && <div className="admin-mobile-menu">
         <div className="admin-mobile-menu-head"><strong>Navigation</strong><button onClick={() => setMobileMenuOpen(false)}>×</button></div>
-        {TABS.map(t => { const Icon = t.icon; return <button key={t.key} className={tab === t.key ? "active" : ""} onClick={() => { setTab(t.key); setMobileMenuOpen(false); }}><Icon size={17} /> {t.label}{t.badge > 0 && <span>{t.badge}</span>}</button>; })}
+        {TABS.map(t => <button key={t.key} className={tab === t.key ? "active" : ""} onClick={() => { setTab(t.key); setMobileMenuOpen(false); }}>{t.icon} {t.label}{t.badge > 0 && <span>{t.badge}</span>}</button>)}
         <button className="admin-mobile-logout" onClick={onLogout}>↪ Déconnexion</button>
       </div>}
 
@@ -710,7 +709,7 @@ Merci de votre confiance ! 🛍
             borderLeft: `3px solid ${tab === t.key ? "#FF6B00" : "transparent"}`,
             display: "flex", alignItems: "center", gap: 10,
           }}>
-            <t.icon size={17} strokeWidth={1.8} />
+            <span>{t.icon}</span>
             <span style={{ flex: 1 }}>{t.label}</span>
             {t.badge > 0 && <span style={{ background: "#FF6B00", color: "#fff", fontSize: 11, fontWeight: 700, padding: "2px 7px", borderRadius: 99 }}>{t.badge}</span>}
           </button>
@@ -756,16 +755,16 @@ Merci de votre confiance ! 🛍
             {/* KPIs */}
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(150px,1fr))", gap: 14, marginBottom: 22 }}>
               {[
-                { label: "Chiffre d'affaires", value: fmt(totalRevenue), icon: CircleDollarSign, color: "#0a7c45", bg: "#e6f7ef" },
-                { label: "Commandes", value: orders.length, icon: Package, color: "#1a56db", bg: "#e8f0fe" },
-                { label: "Livrées", value: delivered, icon: CircleCheck, color: "#b76e00", bg: "#fff8e1" },
-                { label: "En attente", value: pendingOrders, icon: Clock3, color: "#c0392b", bg: pendingOrders > 0 ? "#fce8e8" : "#f4f4f4" },
-                { label: "Produits", value: products.length, icon: Tag, color: "#7c3aed", bg: "#f3f0ff" },
-                { label: "Vendeurs", value: vendors.length, icon: Store, color: "#0369a1", bg: "#f0f9ff" },
+                { label: "Chiffre d'affaires", value: fmt(totalRevenue), icon: "💰", color: "#0a7c45", bg: "#e6f7ef" },
+                { label: "Commandes", value: orders.length, icon: "📦", color: "#1a56db", bg: "#e8f0fe" },
+                { label: "Livrées", value: delivered, icon: "✅", color: "#b76e00", bg: "#fff8e1" },
+                { label: "En attente", value: pendingOrders, icon: "⏳", color: "#c0392b", bg: pendingOrders > 0 ? "#fce8e8" : "#f4f4f4" },
+                { label: "Produits", value: products.length, icon: "🏷️", color: "#7c3aed", bg: "#f3f0ff" },
+                { label: "Vendeurs", value: vendors.length, icon: "🏪", color: "#0369a1", bg: "#f0f9ff" },
               ].map(m => (
                 <div key={m.label} style={{ background: "#fff", borderRadius: 14, padding: "18px 16px", border: "1px solid #ebebeb", position: "relative", overflow: "hidden" }}>
                   <div style={{ position: "absolute", top: 0, left: 0, width: 4, height: "100%", background: m.color, borderRadius: "14px 0 0 14px" }} />
-                  <m.icon size={22} strokeWidth={1.8} style={{ marginBottom: 8, color: m.color }} />
+                  <div style={{ fontSize: 22, marginBottom: 8 }}>{m.icon}</div>
                   <div style={{ fontWeight: 800, fontSize: 20, color: m.color }}>{m.value}</div>
                   <div style={{ fontSize: 12, color: "#888", marginTop: 3 }}>{m.label}</div>
                 </div>
@@ -774,7 +773,7 @@ Merci de votre confiance ! 🛍
 
             {/* Courbe */}
             <div style={{ background: "#fff", borderRadius: 16, border: "1px solid #ebebeb", padding: "22px", marginBottom: 18 }}>
-              <h3 style={{ display: "flex", alignItems: "center", gap: 8, fontWeight: 700, fontSize: 15, marginBottom: 18 }}><BarChart3 size={17} /> Évolution du chiffre d'affaires ({period})</h3>
+              <h3 style={{ display: "flex", alignItems: "center", gap: 8, fontWeight: 700, fontSize: 15, marginBottom: 18 }}>📊 Évolution du chiffre d'affaires ({period})</h3>
               <ResponsiveContainer width="100%" height={230}>
                 <AreaChart data={revenueByDay}>
                   <defs>
@@ -1415,7 +1414,7 @@ ${month}
             </div>
             {loading ? <p style={{ color: "#aaa" }}>Chargement...</p> : vendors.length === 0 ? (
               <div style={{ textAlign: "center", padding: 60, color: "#bbb" }}>
-                <Store size={34} style={{ marginBottom: 12 }} />
+                <div style={{ fontSize: 34, marginBottom: 12 }}>🏪</div>
                 <div>Aucun vendeur inscrit pour le moment</div>
               </div>
             ) : (
@@ -1424,7 +1423,7 @@ ${month}
                   <div key={v.id} style={{ background: "#fff", borderRadius: 14, border: "1px solid #ebebeb", padding: "18px 20px" }}>
                     <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 14 }}>
                       <div style={{ width: 44, height: 44, borderRadius: 12, background: "#e5f1e9", color: "#10563c", display: "grid", placeItems: "center", flexShrink: 0, overflow: "hidden" }}>
-                        {v.logo ? <img src={v.logo} alt={`Logo de ${v.nom_boutique}`} style={{ width: "100%", height: "100%", objectFit: "cover" }} /> : <Store size={20} aria-label="Boutique sans logo personnalisé" />}
+                        {v.logo ? <img src={v.logo} alt={`Logo de ${v.nom_boutique}`} style={{ width: "100%", height: "100%", objectFit: "cover" }} /> : "🏪"}
                       </div>
                       <div>
                        
