@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { createClient } from "@supabase/supabase-js";
 import { AreaChart, Area, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from "recharts";
+import { BarChart3, Bell, CalendarDays, CircleCheck, CircleDollarSign, CircleHelp, CircleX, Clock3, CreditCard, Download, ExternalLink, FileText, ImagePlus, Mail, MapPin, Megaphone, Menu, Package, Pencil, Phone, Plus, Search, Store, Tag, Trash2, Truck, UserRound, UsersRound, Video, Zap } from "lucide-react";
 
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL;
 const SUPABASE_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY || import.meta.env.VITE_SUPABASE_KEY;
@@ -11,10 +12,11 @@ const COMMISSION     = 10;
 
 const fmt = (n) => new Intl.NumberFormat("fr-FR").format(n) + " FCFA";
 const orderAmount = (order) => Number(order?.total) || 0;
-const isDeliveredStatus = (status) => status === "Livré" || status === "Livrée";
-const salesOrders = (orders) => orders.filter(order => isDeliveredStatus(order.status));
+const isCancelled = (order) => order?.status === "Annulé";
+const salesOrders = (orders) => orders.filter(order => !isCancelled(order));
 const totalSales = (orders) => salesOrders(orders).reduce((sum, order) => sum + orderAmount(order), 0);
 const commissionAmount = (orders) => Math.round(totalSales(orders) * COMMISSION / 100);
+const isDeliveredStatus = (status) => status === "Livré" || status === "Livrée";
 const isDeliveryPending = (status) => status === "En cours" || status === "En transit";
 
 const STATUS_COLORS = {
@@ -135,7 +137,7 @@ function FlashSaleManager({ supabase, products, fmt }) {
   return (
     <div>
       <button onClick={() => setShowForm(!showForm)} style={{ background: "linear-gradient(135deg, #DC2626, #b91c1c)", color: "#fff", border: "none", padding: "10px 20px", borderRadius: 99, fontWeight: 700, fontSize: 14, marginBottom: 16 }}>
-        {showForm ? "Annuler" : "⚡ Nouvelle flash sale"}
+        {showForm ? "Annuler" : <><Zap size={15} /> Nouvelle flash sale</>}
       </button>
       {showForm && (
         <div style={{ background: "#fff", borderRadius: 14, border: "1px solid #E8E0FF", padding: "20px", marginBottom: 16 }}>
@@ -159,14 +161,14 @@ function FlashSaleManager({ supabase, products, fmt }) {
                 style={{ width: "100%", padding: "10px 14px", borderRadius: 10, border: "1.5px solid #E8E0FF", fontSize: 14, background: "#F5F2FF" }} />
             </div>
           </div>
-          <button onClick={save} style={{ background: "linear-gradient(135deg, #059669, #047857)", color: "#fff", border: "none", padding: "10px 24px", borderRadius: 99, fontWeight: 700, fontSize: 14 }}>⚡ Créer la flash sale</button>
+          <button onClick={save} style={{ background: "linear-gradient(135deg, #059669, #047857)", color: "#fff", border: "none", padding: "10px 24px", borderRadius: 99, fontWeight: 700, fontSize: 14, display: "inline-flex", alignItems: "center", gap: 7 }}><Zap size={15} /> Créer la flash sale</button>
         </div>
       )}
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(260px,1fr))", gap: 14 }}>
         {sales.map(s => (
           <div key={s.id} style={{ background: "#fff", borderRadius: 14, border: "2px solid #DC2626", overflow: "hidden" }}>
             <div style={{ background: "linear-gradient(135deg, #DC2626, #b91c1c)", padding: "10px 14px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-              <span style={{ color: "#fff", fontWeight: 800, fontSize: 14 }}>⚡ FLASH SALE -{s.reduction}%</span>
+              <span style={{ color: "#fff", fontWeight: 800, fontSize: 14, display: "inline-flex", alignItems: "center", gap: 5 }}><Zap size={15} /> FLASH SALE -{s.reduction}%</span>
               <span style={{ background: "rgba(255,255,255,0.2)", color: "#fff", fontSize: 11, fontWeight: 700, padding: "3px 8px", borderRadius: 99 }}>{timers[s.id] || "..."}</span>
             </div>
             <div style={{ padding: "14px", display: "flex", gap: 12, alignItems: "center" }}>
@@ -211,7 +213,7 @@ function AnnonceManager({ supabase }) {
   return (
     <div>
       <div style={{ background: "#fff", borderRadius: 14, border: "1px solid #E8E0FF", padding: "20px", marginBottom: 20 }}>
-        <h3 style={{ fontWeight: 700, fontSize: 15, color: "#6B21A8", marginBottom: 14 }}>📢 Nouvelle annonce</h3>
+        <h3 style={{ display: "flex", alignItems: "center", gap: 7, fontWeight: 700, fontSize: 15, color: "#6B21A8", marginBottom: 14 }}><Megaphone size={16} /> Nouvelle annonce</h3>
         <div style={{ marginBottom: 12 }}>
           <label style={{ fontSize: 12, fontWeight: 600, color: "#6B21A8", display: "block", marginBottom: 6 }}>Message</label>
           <input placeholder="Ex: Livraison gratuite ce week-end !" value={message} onChange={e => setMessage(e.target.value)}
@@ -227,11 +229,11 @@ function AnnonceManager({ supabase }) {
             </div>
           </div>
           <div style={{ flex: 1, background: couleur, borderRadius: 10, padding: "10px 16px", color: "#fff", fontSize: 13, fontWeight: 600 }}>
-            📢 {message || "Aperçu de votre annonce"}
+            <Megaphone size={14} /> {message || "Aperçu de votre annonce"}
           </div>
         </div>
         <button onClick={save} style={{ background: `linear-gradient(135deg, #6B21A8, #4C1D95)`, color: "#fff", border: "none", padding: "10px 24px", borderRadius: 99, fontWeight: 700, fontSize: 14 }}>
-          📢 Publier l'annonce
+          <Megaphone size={15} /> Publier l'annonce
         </button>
       </div>
 
@@ -262,7 +264,6 @@ function AdminLogin({ onLogin }) {
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-
   const [stage, setStage] = useState("password");
   const [factorId, setFactorId] = useState("");
   const [challengeId, setChallengeId] = useState("");
@@ -270,6 +271,7 @@ function AdminLogin({ onLogin }) {
   const [setupFactor, setSetupFactor] = useState(false);
   const [qrCode, setQrCode] = useState("");
   const [secret, setSecret] = useState("");
+
   const handleLogin = async () => {
     setError("");
     if (email.trim().toLowerCase() !== ADMIN_EMAIL) { setError("Cette adresse n’est pas autorisée à accéder à l’administration."); return; }
@@ -409,10 +411,10 @@ function ImageUploader({ currentImage, onImageChange }) {
     // Upload to Supabase Storage
     setUploading(true);
     const filename = `produits/${Date.now()}-${file.name}`;
-    const { data, error } = await supabase.storage.from("images").upload(filename, file, { upsert: true });
+    const { data, error } = await supabase.storage.from("image").upload(filename, file, { upsert: true });
 
     if (!error) {
-      const { data: urlData } = supabase.storage.from("images").getPublicUrl(filename);
+      const { data: urlData } = supabase.storage.from("image").getPublicUrl(filename);
       onImageChange(urlData.publicUrl);
     } else {
       // Fallback: use local path
@@ -440,12 +442,12 @@ function ImageUploader({ currentImage, onImageChange }) {
             <div style={{ position: "absolute", inset: 0, background: "rgba(0,0,0,0.4)", display: "flex", alignItems: "center", justifyContent: "center", opacity: 0, transition: "opacity 0.2s" }}
               onMouseEnter={e => e.currentTarget.style.opacity = 1}
               onMouseLeave={e => e.currentTarget.style.opacity = 0}>
-              <span style={{ color: "#fff", fontWeight: 600, fontSize: 14 }}>📷 Changer la photo</span>
+              <span style={{ display: "inline-flex", alignItems: "center", gap: 6, color: "#fff", fontWeight: 600, fontSize: 14 }}><ImagePlus size={16} /> Changer la photo</span>
             </div>
           </>
         ) : (
           <>
-            <div style={{ fontSize: 32, marginBottom: 8 }}>📷</div>
+            <ImagePlus size={28} strokeWidth={1.6} style={{ marginBottom: 8 }} />
             <div style={{ fontSize: 14, fontWeight: 600, color: "#555" }}>{uploading ? "Téléchargement..." : "Cliquer pour ajouter une photo"}</div>
             <div style={{ fontSize: 12, color: "#aaa", marginTop: 4 }}>JPG, PNG, WEBP</div>
           </>
@@ -462,8 +464,8 @@ function ImageUploader({ currentImage, onImageChange }) {
 }
 
 
-// ─── Export CSV ───────────────────────────────────────────────────
-function exportToCsv(orders, type = "commandes") {
+// ─── Export CSV ────────────────────────────────────────────────────
+function exportOrdersCsv(orders, type = "commandes") {
   const data = orders.map(o => ({
     "ID Commande":    o.id,
     "Date":           o.date,
@@ -477,26 +479,25 @@ function exportToCsv(orders, type = "commandes") {
     "Net (FCFA)":     orderAmount(o) - Math.round(orderAmount(o) * COMMISSION / 100),
     "Statut":         o.status,
   }));
-
   const headers = Object.keys(data[0] || {
-    "ID Commande": "", "Date": "", "Client": "", "Téléphone": "",
-    "Adresse": "", "Paiement": "", "Articles": "", "Total (FCFA)": "",
-    "Commission (FCFA)": "", "Net (FCFA)": "", "Statut": "",
+    "ID Commande": "", "Date": "", "Client": "", "Téléphone": "", "Adresse": "",
+    "Paiement": "", "Articles": "", "Total (FCFA)": "", "Commission (FCFA)": "", "Net (FCFA)": "", "Statut": "",
   });
   const escapeCell = value => {
-    const text = String(value ?? "");
-    const safeText = /^[=+\-@\t\r]/.test(text) ? `'${text}` : text;
-    return `"${safeText.replaceAll('"', '""')}"`;
+    let text = value == null ? "" : typeof value === "object" ? JSON.stringify(value) : String(value);
+    if (typeof value === "string" && /^[=+@\-\t\r]/.test(text)) text = `'${text}`;
+    return `"${text.replace(/"/g, '""')}"`;
   };
-  const csv = [headers, ...data.map(row => headers.map(header => row[header]))]
-    .map(row => row.map(escapeCell).join(";"))
-    .join("\r\n");
+  const rows = [headers, ...data.map(row => headers.map(header => row[header]))];
+  const csv = rows.map(row => row.map(escapeCell).join(";")).join("\r\n");
   const url = URL.createObjectURL(new Blob([`\uFEFF${csv}`], { type: "text/csv;charset=utf-8" }));
   const link = document.createElement("a");
   link.href = url;
-  link.download = `marche-plus-${type}-${new Date().toISOString().slice(0,10)}.csv`;
+  link.download = `marche-plus-${type}-${new Date().toISOString().slice(0, 10)}.csv`;
+  document.body.appendChild(link);
   link.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  link.remove();
+  URL.revokeObjectURL(url);
 }
 
 // ─── Dashboard ────────────────────────────────────────────────
@@ -644,18 +645,18 @@ Merci de votre confiance ! 🛍
   );
 
   const TABS = [
-    { key: "overview", label: "Dashboard", icon: "📊" },
-    { key: "products", label: "Produits", icon: "📦" },
-    { key: "orders", label: "Commandes", icon: "🧾", badge: pendingOrders },
-    { key: "vendors", label: "Vendeurs", icon: "🏪" },
-    { key: "users", label: "Utilisateurs", icon: "👥" },
-    { key: "faq", label: "FAQ / Contact", icon: "❓" },
-    { key: "rapport", label: "Rapport mensuel", icon: "📈" },
-    { key: "livreurs", label: "Livreurs", icon: "🚚" },
-    { key: "promos", label: "Codes promo", icon: "🏷️" },
-    { key: "flashsale", label: "Flash Sales", icon: "⚡" },
-    { key: "annonces", label: "Annonces", icon: "📢" },
-    { key: "livraison", label: "Livraisons", icon: "🚚" },
+    { key: "overview", label: "Dashboard", icon: BarChart3 },
+    { key: "products", label: "Produits", icon: Package },
+    { key: "orders", label: "Commandes", icon: FileText, badge: pendingOrders },
+    { key: "vendors", label: "Vendeurs", icon: Store },
+    { key: "users", label: "Utilisateurs", icon: UsersRound },
+    { key: "faq", label: "FAQ / Contact", icon: CircleHelp },
+    { key: "rapport", label: "Rapport mensuel", icon: FileText },
+    { key: "livreurs", label: "Livreurs", icon: Truck },
+    { key: "promos", label: "Codes promo", icon: Tag },
+    { key: "flashsale", label: "Flash Sales", icon: Bell },
+    { key: "annonces", label: "Annonces", icon: Bell },
+    { key: "livraison", label: "Livraisons", icon: Truck },
   ];
 
   return (
@@ -670,7 +671,7 @@ Merci de votre confiance ! 🛍
 
       {/* Header */}
       <header style={{ background: "#1a1a1a", height: 62, display: "flex", alignItems: "center", padding: "0 24px", gap: 16, position: "fixed", top: 0, left: 0, right: 0, zIndex: 200, boxShadow: "0 2px 12px rgba(0,0,0,0.3)" }}>
-        <button className="admin-mobile-toggle" onClick={() => setMobileMenuOpen(open => !open)} aria-label="Ouvrir le menu administrateur">☰</button>
+        <button className="admin-mobile-toggle" onClick={() => setMobileMenuOpen(open => !open)} aria-label="Ouvrir le menu administrateur"><Menu size={22} /></button>
         <div style={{ display: "flex", alignItems: "center", gap: 10, marginRight: "auto" }}>
           <img src="/logo.png" alt="Logo Marché+" style={{ width: 34, height: 34, borderRadius: 8, objectFit: "cover" }} />
           <div>
@@ -681,11 +682,11 @@ Merci de votre confiance ! 🛍
 
         {pendingOrders > 0 && (
           <div style={{ background: "#FF6B00", color: "#fff", fontSize: 12, fontWeight: 700, padding: "5px 12px", borderRadius: 99, cursor: "pointer" }} onClick={() => setTab("orders")}>
-            🔔 {pendingOrders} en attente
+            <Bell size={14} /> {pendingOrders} en attente
           </div>
         )}
 
-        <a href="https://marche-plus.vercel.app" target="_blank" rel="noreferrer" style={{ color: "rgba(255,255,255,0.5)", fontSize: 12, textDecoration: "none" }}>🔗 Boutique</a>
+        <a href="https://marche-plus.vercel.app" target="_blank" rel="noreferrer" style={{ color: "rgba(255,255,255,0.5)", fontSize: 12, textDecoration: "none", display: "inline-flex", alignItems: "center", gap: 5 }}><ExternalLink size={13} /> Boutique</a>
 
         <button onClick={onLogout} style={{ background: "rgba(255,255,255,0.08)", color: "rgba(255,255,255,0.7)", border: "1px solid rgba(255,255,255,0.1)", padding: "7px 14px", borderRadius: 8, fontSize: 12, cursor: "pointer" }}>
           Déconnexion
@@ -694,7 +695,7 @@ Merci de votre confiance ! 🛍
 
       {mobileMenuOpen && <div className="admin-mobile-menu">
         <div className="admin-mobile-menu-head"><strong>Navigation</strong><button onClick={() => setMobileMenuOpen(false)}>×</button></div>
-        {TABS.map(t => <button key={t.key} className={tab === t.key ? "active" : ""} onClick={() => { setTab(t.key); setMobileMenuOpen(false); }}>{t.icon} {t.label}{t.badge > 0 && <span>{t.badge}</span>}</button>)}
+        {TABS.map(t => { const Icon = t.icon; return <button key={t.key} className={tab === t.key ? "active" : ""} onClick={() => { setTab(t.key); setMobileMenuOpen(false); }}><Icon size={17} /> {t.label}{t.badge > 0 && <span>{t.badge}</span>}</button>; })}
         <button className="admin-mobile-logout" onClick={onLogout}>↪ Déconnexion</button>
       </div>}
 
@@ -709,7 +710,7 @@ Merci de votre confiance ! 🛍
             borderLeft: `3px solid ${tab === t.key ? "#FF6B00" : "transparent"}`,
             display: "flex", alignItems: "center", gap: 10,
           }}>
-            <span>{t.icon}</span>
+            <t.icon size={17} strokeWidth={1.8} />
             <span style={{ flex: 1 }}>{t.label}</span>
             {t.badge > 0 && <span style={{ background: "#FF6B00", color: "#fff", fontSize: 11, fontWeight: 700, padding: "2px 7px", borderRadius: 99 }}>{t.badge}</span>}
           </button>
@@ -742,8 +743,8 @@ Merci de votre confiance ! 🛍
                 <h2 style={{ fontWeight: 800, fontSize: 22, marginBottom: 2 }}>Bonjour, Admin 👋</h2>
                 <p style={{ fontSize: 13, color: "#888" }}>Voici l'activité de Marché+ · {new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</p>
               </div>
-              <button onClick={() => exportToCsv(orders)} style={{ background: "#0a7c45", color: "#fff", border: "none", padding: "9px 16px", borderRadius: 10, fontWeight: 600, fontSize: 13, cursor: "pointer" }}>
-                📊 Exporter toutes les commandes
+              <button onClick={() => exportOrdersCsv(orders)} style={{ background: "#0a7c45", color: "#fff", border: "none", padding: "9px 16px", borderRadius: 10, fontWeight: 600, fontSize: 13, cursor: "pointer" }}>
+                <Download size={15} /> Exporter les commandes CSV
               </button>
               <div style={{ display: "flex", gap: 6, background: "#fff", borderRadius: 10, padding: 4, border: "1px solid #ebebeb" }}>
                 {["7j","30j","90j"].map(p => (
@@ -755,16 +756,16 @@ Merci de votre confiance ! 🛍
             {/* KPIs */}
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(150px,1fr))", gap: 14, marginBottom: 22 }}>
               {[
-                { label: "Chiffre d'affaires", value: fmt(totalRevenue), icon: "💰", color: "#0a7c45", bg: "#e6f7ef" },
-                { label: "Commandes", value: orders.length, icon: "📦", color: "#1a56db", bg: "#e8f0fe" },
-                { label: "Livrées", value: delivered, icon: "✅", color: "#b76e00", bg: "#fff8e1" },
-                { label: "En attente", value: pendingOrders, icon: "⏳", color: "#c0392b", bg: pendingOrders > 0 ? "#fce8e8" : "#f4f4f4" },
-                { label: "Produits", value: products.length, icon: "🏷️", color: "#7c3aed", bg: "#f3f0ff" },
-                { label: "Vendeurs", value: vendors.length, icon: "🏪", color: "#0369a1", bg: "#f0f9ff" },
+                { label: "Chiffre d'affaires", value: fmt(totalRevenue), icon: CircleDollarSign, color: "#0a7c45", bg: "#e6f7ef" },
+                { label: "Commandes", value: orders.length, icon: Package, color: "#1a56db", bg: "#e8f0fe" },
+                { label: "Livrées", value: delivered, icon: CircleCheck, color: "#b76e00", bg: "#fff8e1" },
+                { label: "En attente", value: pendingOrders, icon: Clock3, color: "#c0392b", bg: pendingOrders > 0 ? "#fce8e8" : "#f4f4f4" },
+                { label: "Produits", value: products.length, icon: Tag, color: "#7c3aed", bg: "#f3f0ff" },
+                { label: "Vendeurs", value: vendors.length, icon: Store, color: "#0369a1", bg: "#f0f9ff" },
               ].map(m => (
                 <div key={m.label} style={{ background: "#fff", borderRadius: 14, padding: "18px 16px", border: "1px solid #ebebeb", position: "relative", overflow: "hidden" }}>
                   <div style={{ position: "absolute", top: 0, left: 0, width: 4, height: "100%", background: m.color, borderRadius: "14px 0 0 14px" }} />
-                  <div style={{ fontSize: 22, marginBottom: 8 }}>{m.icon}</div>
+                  <m.icon size={22} strokeWidth={1.8} style={{ marginBottom: 8, color: m.color }} />
                   <div style={{ fontWeight: 800, fontSize: 20, color: m.color }}>{m.value}</div>
                   <div style={{ fontSize: 12, color: "#888", marginTop: 3 }}>{m.label}</div>
                 </div>
@@ -773,7 +774,7 @@ Merci de votre confiance ! 🛍
 
             {/* Courbe */}
             <div style={{ background: "#fff", borderRadius: 16, border: "1px solid #ebebeb", padding: "22px", marginBottom: 18 }}>
-              <h3 style={{ display: "flex", alignItems: "center", gap: 8, fontWeight: 700, fontSize: 15, marginBottom: 18 }}>📊 Évolution du chiffre d'affaires ({period})</h3>
+              <h3 style={{ display: "flex", alignItems: "center", gap: 8, fontWeight: 700, fontSize: 15, marginBottom: 18 }}><BarChart3 size={17} /> Évolution du chiffre d'affaires ({period})</h3>
               <ResponsiveContainer width="100%" height={230}>
                 <AreaChart data={revenueByDay}>
                   <defs>
@@ -793,7 +794,7 @@ Merci de votre confiance ! 🛍
 
             <div style={{ display: "grid", gridTemplateColumns: "2fr 1fr", gap: 16, marginBottom: 18 }}>
               <div style={{ background: "#fff", borderRadius: 16, border: "1px solid #ebebeb", padding: "22px" }}>
-                <h3 style={{ fontWeight: 700, fontSize: 15, marginBottom: 16 }}>📦 Commandes par jour</h3>
+                <h3 style={{ display: "flex", alignItems: "center", gap: 7, fontWeight: 700, fontSize: 15, marginBottom: 16 }}><Package size={17} /> Commandes par jour</h3>
                 <ResponsiveContainer width="100%" height={170}>
                   <BarChart data={revenueByDay}>
                     <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" vertical={false} />
@@ -865,7 +866,7 @@ Merci de votre confiance ! 🛍
             {showProductForm && (
               <div id="product-form" style={{ background: "#fff", borderRadius: 16, border: "1px solid #ebebeb", padding: "26px", marginBottom: 22, boxShadow: "0 4px 20px rgba(0,0,0,0.06)" }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 22 }}>
-                  <h3 style={{ fontWeight: 800, fontSize: 17 }}>{editProduct ? "✏️ Modifier le produit" : "➕ Nouveau produit"}</h3>
+                  <h3 style={{ display: "flex", alignItems: "center", gap: 7, fontWeight: 800, fontSize: 17 }}>{editProduct ? <><Pencil size={16} /> Modifier le produit</> : <><Plus size={16} /> Nouveau produit</>}</h3>
                   <button onClick={() => setShowProductForm(false)} style={{ background: "none", border: "none", fontSize: 20, color: "#aaa", cursor: "pointer" }}>×</button>
                 </div>
 
@@ -873,7 +874,7 @@ Merci de votre confiance ! 🛍
                   {/* Colonne gauche */}
                   <div>
                     <div style={{ marginBottom: 14 }}>
-  <label style={{ fontSize: 13, fontWeight: 500, display: "block", marginBottom: 6 }}>Photos du produit (3 photos)</label>
+  <label style={{ display: "flex", alignItems: "center", gap: 7, fontSize: 13, fontWeight: 500, marginBottom: 6 }}><ImagePlus size={15} /> Photos du produit (3 photos)</label>
   <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
     <div>
       <div style={{ fontSize: 12, color: "#888", marginBottom: 4 }}>Photo principale</div>
@@ -913,7 +914,7 @@ Merci de votre confiance ! 🛍
 
                   {/* Ligne complète */}
                   <div style={{ gridColumn: "1 / -1", marginBottom: 14 }}>
-                    <label style={{ fontSize: 13, fontWeight: 500, display: "block", marginBottom: 6 }}>🎥 URL Vidéo <span style={{ color: "#aaa", fontWeight: 400 }}>(YouTube, TikTok...)</span></label>
+                    <label style={{ display: "flex", alignItems: "center", gap: 7, fontSize: 13, fontWeight: 500, marginBottom: 6 }}><Video size={15} /> URL Vidéo <span style={{ color: "#aaa", fontWeight: 400 }}>(YouTube, TikTok...)</span></label>
                     <input placeholder="Ex: https://www.youtube.com/watch?v=..." value={productForm.video || ""} onChange={e => setProductForm(p => ({ ...p, video: e.target.value }))} style={{ width: "100%", padding: "10px 14px", borderRadius: 10, border: "1.5px solid #e0e0e0", fontSize: 14 }} />
                   </div>
                   <div style={{ gridColumn: "1 / -1" }}>
@@ -976,19 +977,19 @@ Merci de votre confiance ! 🛍
                 <p style={{ fontSize: 13, color: "#888" }}>{orders.length} commande{orders.length > 1 ? "s" : ""} au total</p>
               </div>
               <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-                <input placeholder="🔍 Rechercher..." value={searchOrder} onChange={e => setSearchOrder(e.target.value)} style={{ padding: "10px 16px", borderRadius: 10, border: "1.5px solid #e0e0e0", fontSize: 13, width: 220 }} />
-                <button onClick={() => exportToCsv(orders)} style={{ background: "#0a7c45", color: "#fff", border: "none", padding: "10px 18px", borderRadius: 10, fontWeight: 600, fontSize: 13, cursor: "pointer", display: "flex", alignItems: "center", gap: 8 }}>
-                  📊 Exporter CSV
+                <input placeholder="Rechercher une commande..." value={searchOrder} onChange={e => setSearchOrder(e.target.value)} style={{ padding: "10px 16px", borderRadius: 10, border: "1.5px solid #e0e0e0", fontSize: 13, width: 220 }} />
+                <button onClick={() => exportOrdersCsv(orders)} style={{ background: "#0a7c45", color: "#fff", border: "none", padding: "10px 18px", borderRadius: 10, fontWeight: 600, fontSize: 13, cursor: "pointer", display: "flex", alignItems: "center", gap: 8 }}>
+                  <Download size={15} /> Exporter CSV
                 </button>
-                <button onClick={() => exportToCsv(filteredOrders, "selection")} disabled={filteredOrders.length === orders.length} style={{ background: "#1a56db", color: "#fff", border: "none", padding: "10px 18px", borderRadius: 10, fontWeight: 600, fontSize: 13, cursor: "pointer", opacity: filteredOrders.length === orders.length ? 0.4 : 1 }}>
-                  📋 Exporter sélection
+                <button onClick={() => exportOrdersCsv(filteredOrders, "selection")} disabled={filteredOrders.length === orders.length} style={{ background: "#1a56db", color: "#fff", border: "none", padding: "10px 18px", borderRadius: 10, fontWeight: 600, fontSize: 13, cursor: "pointer", opacity: filteredOrders.length === orders.length ? 0.4 : 1 }}>
+                  <Download size={15} /> Exporter sélection
                 </button>
               </div>
             </div>
 
             {loading ? <p style={{ color: "#aaa" }}>Chargement...</p> : filteredOrders.length === 0 ? (
               <div style={{ textAlign: "center", padding: 60, color: "#bbb" }}>
-                <div style={{ fontSize: 40, marginBottom: 12 }}>📦</div>
+                <Package size={34} strokeWidth={1.5} style={{ marginBottom: 12 }} />
                 <div>Aucune commande trouvée</div>
               </div>
             ) : (
@@ -1000,9 +1001,9 @@ Merci de votre confiance ! 🛍
                       <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 10, marginBottom: 14 }}>
                         <div>
                           <div style={{ fontWeight: 800, fontSize: 16, marginBottom: 4 }}>{o.id}</div>
-                          <div style={{ fontSize: 13, color: "#555" }}>👤 <strong>{o.client_nom}</strong> · 📞 {o.client_telephone}</div>
-                          <div style={{ fontSize: 12, color: "#888", marginTop: 3 }}>📍 {o.client_adresse}</div>
-                          <div style={{ fontSize: 12, color: "#aaa", marginTop: 3 }}>📅 {o.date} · 💳 {o.paiement} · {o.items} article{o.items > 1 ? "s" : ""}</div>
+                          <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 13, color: "#555" }}><UserRound size={13} /><strong>{o.client_nom}</strong><Phone size={13} /> {o.client_telephone}</div>
+                          <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12, color: "#888", marginTop: 3 }}><MapPin size={12} /> {o.client_adresse}</div>
+                          <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12, color: "#aaa", marginTop: 3 }}><CalendarDays size={12} /> {o.date} <CreditCard size={12} /> {o.paiement} · {o.items} article{o.items > 1 ? "s" : ""}</div>
                         </div>
                         <div style={{ textAlign: "right" }}>
                           <div style={{ fontWeight: 900, fontSize: 20, color: "#1a1a1a" }}>{fmt(orderAmount(o))}</div>
@@ -1084,13 +1085,13 @@ ${month}
                 const mailtoLink = "mailto:kone91139@gmail.com?subject=" + encodeURIComponent("Rapport mensuel Marché+ - " + month) + "&body=" + encodeURIComponent(rapport);
                 window.open(mailtoLink);
               }} style={{ background: "#1a56db", color: "#fff", border: "none", padding: "10px 20px", borderRadius: 10, fontWeight: 600, fontSize: 13, cursor: "pointer" }}>
-                📧 Envoyer le rapport par email
+                <Mail size={15} /> Envoyer le rapport par email
               </button>
             </div>
 
             {loading ? <p style={{ color: "#aaa" }}>Chargement...</p> : users.length === 0 ? (
               <div style={{ textAlign: "center", padding: 60, color: "#bbb" }}>
-                <div style={{ fontSize: 40, marginBottom: 12 }}>👥</div>
+                <UsersRound size={34} strokeWidth={1.5} style={{ marginBottom: 12 }} />
                 <div>Aucun utilisateur enregistré</div>
                 <div style={{ fontSize: 13, marginTop: 6 }}>Les utilisateurs apparaîtront ici après leur première connexion</div>
               </div>
@@ -1106,7 +1107,7 @@ ${month}
                       <div style={{ fontSize: 12, color: "#aaa", marginTop: 2 }}>Inscrit le {new Date(u.created_at).toLocaleDateString("fr-FR")}</div>
                     </div>
                     <span style={{ background: u.statut === "bloque" ? "#fce8e8" : "#e6f7ef", color: u.statut === "bloque" ? "#c0392b" : "#0a7c45", fontSize: 12, fontWeight: 600, padding: "4px 12px", borderRadius: 99 }}>
-                      {u.statut === "bloque" ? "🚫 Bloqué" : "✅ Actif"}
+                      <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>{u.statut === "bloque" ? <CircleX size={14} /> : <CircleCheck size={14} />} {u.statut === "bloque" ? "Bloqué" : "Actif"}</span>
                     </span>
                     <button onClick={async () => {
                       const newStatus = u.statut === "bloque" ? "actif" : "bloque";
@@ -1127,7 +1128,7 @@ ${month}
           <>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 20, flexWrap: "wrap", gap: 10 }}>
               <div>
-                <h2 style={{ fontWeight: 800, fontSize: 22, color: "#1A0A2E" }}>🚚 Livreurs</h2>
+                <h2 style={{ display: "flex", alignItems: "center", gap: 8, fontWeight: 800, fontSize: 22, color: "#1A0A2E" }}><Truck size={21} /> Livreurs</h2>
                 <p style={{ fontSize: 13, color: "#9CA3AF" }}>Gérez vos livreurs et assignez les commandes</p>
               </div>
               <button onClick={() => setShowAddLivreur(true)} style={{ background: `linear-gradient(135deg, ${VIOLET}, ${VIOLET_DARK})`, color: "#fff", border: "none", padding: "11px 22px", borderRadius: 99, fontWeight: 700, fontSize: 14 }}>
@@ -1137,7 +1138,7 @@ ${month}
 
             {showAddLivreur && (
               <div style={{ background: "#fff", borderRadius: 16, border: `1.5px solid ${VIOLET}`, padding: "24px", marginBottom: 20 }}>
-                <h3 style={{ fontWeight: 700, fontSize: 16, color: VIOLET, marginBottom: 16 }}>➕ Nouveau livreur</h3>
+                <h3 style={{ display: "flex", alignItems: "center", gap: 8, fontWeight: 700, fontSize: 16, color: VIOLET, marginBottom: 16 }}><UsersRound size={17} /> Nouveau livreur</h3>
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, marginBottom: 14 }}>
                   {[{ label: "Nom complet", key: "nom", placeholder: "Ex: Moussa Coulibaly" }, { label: "Téléphone", key: "telephone", placeholder: "Ex: +223 91 00 00 00" }, { label: "Zone de livraison", key: "zone", placeholder: "Ex: Bamako centre, ACI 2000..." }].map(f => (
                     <div key={f.key}>
@@ -1167,15 +1168,15 @@ ${month}
                     </div>
                     <div>
                       <div style={{ fontWeight: 700, fontSize: 15 }}>{l.nom}</div>
-                      <div style={{ fontSize: 12, color: "#9CA3AF" }}>📞 {l.telephone}</div>
-                      {l.zone && <div style={{ fontSize: 12, color: "#9CA3AF" }}>📍 {l.zone}</div>}
+                      <div style={{ display: "flex", alignItems: "center", gap: 5, fontSize: 12, color: "#9CA3AF" }}><Phone size={12} /> {l.telephone}</div>
+                      {l.zone && <div style={{ display: "flex", alignItems: "center", gap: 5, fontSize: 12, color: "#9CA3AF" }}><MapPin size={12} /> {l.zone}</div>}
                     </div>
                   </div>
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                     <span style={{ background: l.statut === "disponible" ? "#D1FAE5" : "#FEE2E2", color: l.statut === "disponible" ? "#059669" : "#DC2626", fontSize: 12, fontWeight: 700, padding: "4px 12px", borderRadius: 99 }}>
-                      {l.statut === "disponible" ? "✓ Disponible" : "✗ Occupé"}
+                      <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>{l.statut === "disponible" ? <CircleCheck size={14} /> : <CircleX size={14} />} {l.statut === "disponible" ? "Disponible" : "Occupé"}</span>
                     </span>
-                    <span style={{ fontSize: 12, color: "#9CA3AF" }}>📦 {l.commandes_livrees} livraisons</span>
+                    <span style={{ display: "inline-flex", alignItems: "center", gap: 5, fontSize: 12, color: "#9CA3AF" }}><Package size={13} /> {l.commandes_livrees} livraisons</span>
                   </div>
                   <div style={{ display: "flex", gap: 8, marginTop: 12 }}>
                     <button onClick={async () => { await supabase.from("livreurs").update({ statut: l.statut === "disponible" ? "occupe" : "disponible" }).eq("id", l.id); loadAll(); }}
@@ -1183,24 +1184,24 @@ ${month}
                       {l.statut === "disponible" ? "Marquer occupé" : "Marquer disponible"}
                     </button>
                     <button onClick={async () => { if (!window.confirm("Supprimer ce livreur ?")) return; await supabase.from("livreurs").delete().eq("id", l.id); loadAll(); }}
-                      style={{ background: "#FEE2E2", color: "#DC2626", border: "none", padding: "8px 12px", borderRadius: 9, fontSize: 12 }}>🗑</button>
+                      aria-label="Supprimer le livreur" style={{ background: "#FEE2E2", color: "#DC2626", border: "none", padding: "8px 12px", borderRadius: 9, fontSize: 12 }}><Trash2 size={15} /></button>
                   </div>
                 </div>
               ))}
               {livreurs.length === 0 && <div style={{ textAlign: "center", padding: "40px", color: "#9CA3AF", gridColumn: "1/-1" }}>
-                <div style={{ fontSize: 40, marginBottom: 12 }}>🚚</div>
+                <Truck size={34} strokeWidth={1.5} style={{ marginBottom: 12 }} />
                 <div>Aucun livreur enregistré</div>
               </div>}
             </div>
 
             {/* Assigner livreur aux commandes */}
             <div style={{ background: "#fff", borderRadius: 16, border: `1px solid ${BORDER}`, padding: "20px" }}>
-              <h3 style={{ fontWeight: 700, fontSize: 16, marginBottom: 16, color: "#1A0A2E" }}>📦 Assigner un livreur aux commandes en attente</h3>
+              <h3 style={{ display: "flex", alignItems: "center", gap: 8, fontWeight: 700, fontSize: 16, marginBottom: 16, color: "#1A0A2E" }}><Package size={17} /> Assigner un livreur aux commandes en attente</h3>
               {orders.filter(o => o.status === "En cours").map(o => (
                 <div key={o.id} style={{ display: "flex", alignItems: "center", gap: 12, padding: "12px 0", borderBottom: `1px solid ${BG}`, flexWrap: "wrap" }}>
                   <div style={{ flex: 1 }}>
                     <div style={{ fontWeight: 700, fontSize: 14, color: VIOLET }}>{o.id}</div>
-                    <div style={{ fontSize: 12, color: "#9CA3AF" }}>👤 {o.client_nom} · 📍 {o.client_adresse}</div>
+                    <div style={{ display: "flex", alignItems: "center", gap: 5, fontSize: 12, color: "#9CA3AF" }}><UserRound size={12} /> {o.client_nom} <MapPin size={12} /> {o.client_adresse}</div>
                   </div>
                   <select onChange={async e => {
                     if (!e.target.value) return;
@@ -1225,7 +1226,7 @@ ${month}
           <>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 20, flexWrap: "wrap", gap: 10 }}>
               <div>
-                <h2 style={{ fontWeight: 800, fontSize: 22, color: "#1A0A2E" }}>🚚 Livraisons</h2>
+                <h2 style={{ display: "flex", alignItems: "center", gap: 8, fontWeight: 800, fontSize: 22, color: "#1A0A2E" }}><Truck size={21} /> Livraisons</h2>
                 <p style={{ fontSize: 13, color: "#9CA3AF" }}>Suivi des commandes en cours et assignées</p>
               </div>
             </div>
@@ -1240,11 +1241,11 @@ ${month}
                       <div style={{ fontWeight: 800, fontSize: 15, color: "#6B21A8" }}>{o.id}</div>
                       <span style={{ ...S.badge(STATUS_COLORS[o.status]?.bg || "#E8E0FF", STATUS_COLORS[o.status]?.color || "#6B21A8") }}>{o.status}</span>
                     </div>
-                    <div style={{ fontSize: 13, color: "#555", marginBottom: 4 }}>👤 {o.client_nom}</div>
-                    <div style={{ fontSize: 12, color: "#9CA3AF", marginBottom: 4 }}>📍 {o.client_adresse}</div>
-                    <div style={{ fontSize: 12, color: "#9CA3AF", marginBottom: 8 }}>💰 {fmt(orderAmount(o))}</div>
+                    <div style={{ display: "flex", alignItems: "center", gap: 5, fontSize: 13, color: "#555", marginBottom: 4 }}><UserRound size={13} /> {o.client_nom}</div>
+                    <div style={{ display: "flex", alignItems: "center", gap: 5, fontSize: 12, color: "#9CA3AF", marginBottom: 4 }}><MapPin size={12} /> {o.client_adresse}</div>
+                    <div style={{ display: "flex", alignItems: "center", gap: 5, fontSize: 12, color: "#9CA3AF", marginBottom: 8 }}><CircleDollarSign size={12} /> {fmt(orderAmount(o))}</div>
                     <div style={{ background: "#F5F2FF", borderRadius: 10, padding: "10px 12px", fontSize: 12, color: "#4B5563" }}>
-                      {livreur ? `📦 Assigné à ${livreur.nom} · ${livreur.zone || "Zone non précisée"}` : "📦 Aucun livreur assigné"}
+                      <Package size={13} /> {livreur ? `Assigné à ${livreur.nom} · ${livreur.zone || "Zone non précisée"}` : "Aucun livreur assigné"}
                     </div>
                   </div>
                 );
@@ -1414,7 +1415,7 @@ ${month}
             </div>
             {loading ? <p style={{ color: "#aaa" }}>Chargement...</p> : vendors.length === 0 ? (
               <div style={{ textAlign: "center", padding: 60, color: "#bbb" }}>
-                <div style={{ fontSize: 34, marginBottom: 12 }}>🏪</div>
+                <Store size={34} strokeWidth={1.5} style={{ marginBottom: 12 }} />
                 <div>Aucun vendeur inscrit pour le moment</div>
               </div>
             ) : (
@@ -1423,7 +1424,7 @@ ${month}
                   <div key={v.id} style={{ background: "#fff", borderRadius: 14, border: "1px solid #ebebeb", padding: "18px 20px" }}>
                     <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 14 }}>
                       <div style={{ width: 44, height: 44, borderRadius: 12, background: "#e5f1e9", color: "#10563c", display: "grid", placeItems: "center", flexShrink: 0, overflow: "hidden" }}>
-                        {v.logo ? <img src={v.logo} alt={`Logo de ${v.nom_boutique}`} style={{ width: "100%", height: "100%", objectFit: "cover" }} /> : "🏪"}
+                        {v.logo ? <img src={v.logo} alt={`Logo de ${v.nom_boutique}`} style={{ width: "100%", height: "100%", objectFit: "cover" }} /> : <Store size={20} aria-label="Boutique sans logo personnalisé" />}
                       </div>
                       <div>
                        

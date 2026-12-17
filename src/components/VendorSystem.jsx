@@ -22,9 +22,9 @@ function ImageUploader({ currentImage, onImageChange, supabase, label = "Photo" 
       const base64 = ev.target.result;
       setPreview(base64);
       const filename = `produits/${Date.now()}-${file.name.replace(/\s/g, "-")}`;
-      const { data: uploadData, error } = await supabase.storage.from("images").upload(filename, file, { upsert: true });
+      const { data: uploadData, error } = await supabase.storage.from("image").upload(filename, file, { upsert: true });
       if (!error && uploadData) {
-        const { data: urlData } = supabase.storage.from("images").getPublicUrl(filename);
+        const { data: urlData } = supabase.storage.from("image").getPublicUrl(filename);
         setPreview(urlData.publicUrl);
         onImageChange(urlData.publicUrl);
       } else {
@@ -392,9 +392,9 @@ export function VendorDashboard({ supabase, vendor, onBack, user }) {
                         const base64 = ev.target.result;
                         setNewProduct(p => ({ ...p, video: base64 }));
                         const filename = `videos/${Date.now()}-${file.name.replace(/\s/g, "-")}`;
-                        const { data: uploadData, error } = await supabase.storage.from("images").upload(filename, file, { upsert: true });
+                        const { data: uploadData, error } = await supabase.storage.from("image").upload(filename, file, { upsert: true });
                         if (!error && uploadData) {
-                          const { data: urlData } = supabase.storage.from("images").getPublicUrl(filename);
+                          const { data: urlData } = supabase.storage.from("image").getPublicUrl(filename);
                           setNewProduct(p => ({ ...p, video: urlData.publicUrl }));
                         }
                       };
@@ -521,7 +521,7 @@ export function VendorDashboard({ supabase, vendor, onBack, user }) {
                     </div>
                     <div style={{ marginTop: 12, display: "flex", gap: 8, flexWrap: "wrap" }}>
                       {/* Changer statut */}
-                      <select value={o.status} onChange={async e => {
+                      <select value={o.status} disabled={o.status === "En attente de paiement"} onChange={async e => {
                         await supabase.from("commandes").update({ status: e.target.value }).eq("id", o.id);
                         loadData();
                         // Notifier le client par WhatsApp
@@ -532,6 +532,7 @@ export function VendorDashboard({ supabase, vendor, onBack, user }) {
                         }[e.target.value];
                         if (statusMsg) window.open(`https://wa.me/${o.client_telephone?.replace(/\D/g,"")}?text=${encodeURIComponent(statusMsg)}`, "_blank");
                       }} style={{ padding: "6px 12px", borderRadius: 8, border: "1.5px solid #E8E0FF", fontSize: 12, background: "#F5F2FF", cursor: "pointer" }}>
+                        {o.status === "En attente de paiement" && <option value="En attente de paiement">En attente de paiement</option>}
                         <option value="En cours">En cours</option>
                         <option value="En transit">En transit 🚚</option>
                         <option value="Livré">Livré ✅</option>

@@ -1,36 +1,35 @@
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useRef } from "react";
 import { createClient } from "@supabase/supabase-js";
+import { BadgeCheck, BadgePercent, Banknote, BriefcaseBusiness, CalendarDays, CheckCircle2, CircleCheck, CircleX, ClipboardList, Clock3, CreditCard, Gift, Heart, ImagePlus, Link2, LogOut, Mail, MapPin, Megaphone, Menu, MessageCircle, Moon, Package, Pencil, Phone, Search, ShieldCheck, ShoppingBag, ShoppingCart, Smartphone, Sparkles, Star, Store, Sun, Tag, TicketCheck, Trash2, Truck, UserRound, UsersRound, Zap } from "lucide-react";
 import { VendorRegister, VendorDashboard, VendorShopPage } from "./components/VendorSystem";
 
 const SUPABASE_URL  = import.meta.env.VITE_SUPABASE_URL;
 const SUPABASE_KEY  = import.meta.env.VITE_SUPABASE_ANON_KEY || import.meta.env.VITE_SUPABASE_KEY;
 const WHATSAPP      = import.meta.env.VITE_WHATSAPP || "22391090523";
 const ADMIN_EMAIL   = "kone91139@gmail.com";
-const supabase      = createClient(SUPABASE_URL, SUPABASE_KEY);
 const COMMANDES_API = `${(import.meta.env.VITE_API_BASE_URL || "").replace(/\/$/, "")}/api/commandes`;
+const supabase      = createClient(SUPABASE_URL, SUPABASE_KEY);
 
 const fmt = (n) => new Intl.NumberFormat("fr-FR").format(n) + " FCFA";
-
-// ── Promo codes ───────────────────────────────────────────────────
-const PROMO_CODES = {
-  BIENVENUE: { discount: 10, label: "10% de réduction" },
-  ETE2025:   { discount: 15, label: "15% de réduction" },
-  FIDELITE:  { discount: 20, label: "20% de réduction" },
-  MALI10:    { discount: 10, label: "10% de réduction" },
+const genId = () => "CMD-" + Math.floor(100000 + Math.random() * 900000);
+const createPaydunyaInvoice = async (total, description) => {
+  const { data: { session } } = await supabase.auth.getSession();
+  if (!session?.access_token) throw new Error("Session utilisateur requise");
+  const response = await fetch("/api/paydunya", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${session.access_token}` },
+    body: JSON.stringify({ total, description, cancel_url: window.location.href, return_url: window.location.href, callback_url: window.location.href }),
+  });
+  const contentType = response.headers.get("content-type") || "";
+  if (!contentType.includes("application/json")) {
+    throw new Error("L’API de paiement n’est pas disponible ici. Teste le site déployé sur Vercel.");
+  }
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.error || "Erreur PayDunya");
+  return data.url;
 };
 
 // ── Conditions d'utilisation ──────────────────────────────────────
-const TERMS_SECTIONS = [
-  { title: "1. Présentation de Marché+", content: "Marché+ est une marketplace en ligne basée au Mali qui permet aux vendeurs de proposer leurs produits et aux clients de les acheter facilement. Nous facilitons les transactions entre acheteurs et vendeurs tout en prélevant une commission de 10% sur chaque vente." },
-  { title: "2. Inscription et compte", content: "Pour utiliser Marché+, vous devez créer un compte avec une adresse email valide. Vous êtes responsable de la sécurité de votre compte et de toutes les activités qui s'y déroulent. Marché+ se réserve le droit de suspendre tout compte en cas d'abus." },
-  { title: "3. Commandes et paiements", content: "Les commandes sont passées en ligne et confirmées par WhatsApp. Le paiement s'effectue à la livraison. Après confirmation de la commande, elle est traitée dans les 24-48 heures." },
-  { title: "4. Livraison", content: "Marché+ assure la livraison dans les principales villes du Mali. Les délais de livraison varient entre 1 et 5 jours ouvrables selon votre localisation. Les frais de livraison sont calculés en fonction de la distance." },
-  { title: "5. Retours et remboursements", content: "Un produit peut être retourné dans les 48 heures suivant la réception s'il est défectueux ou ne correspond pas à la description. Contactez-nous sur WhatsApp au +223 91 09 05 23 pour initier un retour. Les remboursements sont effectués dans les 5 jours ouvrables." },
-  { title: "6. Vendeurs", content: "Les vendeurs doivent s'inscrire et être approuvés par Marché+ avant de vendre. Une commission de 10% est prélevée sur chaque vente. Les vendeurs sont responsables de la qualité et de la conformité de leurs produits." },
-  { title: "7. Protection des données", content: "Marché+ collecte et utilise vos données personnelles uniquement pour traiter vos commandes et améliorer nos services. Vos données ne sont jamais vendues à des tiers. Vous pouvez demander la suppression de vos données à tout moment." },
-  { title: "8. Contact", content: "Pour toute question, contactez-nous sur WhatsApp au +223 91 09 05 23 ou par email à kone91139@gmail.com. Notre équipe est disponible du lundi au samedi de 8h à 20h." },
-];
-
 function ConditionsPage({ onBack }) {
   return (
     <div className="store-conditions" style={{ maxWidth: 800, margin: "0 auto", padding: "28px 16px" }}>
@@ -39,7 +38,16 @@ function ConditionsPage({ onBack }) {
         <h1 style={{ fontWeight: 900, fontSize: 26, color: "#1A0A2E", marginBottom: 6 }}>📋 Conditions d'utilisation</h1>
         <p style={{ fontSize: 13, color: "#9CA3AF", marginBottom: 28 }}>Dernière mise à jour : {new Date().toLocaleDateString("fr-FR")}</p>
 
-        {TERMS_SECTIONS.map(s => (
+        {[
+          { title: "1. Présentation de Marché+", content: "Marché+ est une marketplace en ligne basée au Mali qui permet aux vendeurs de proposer leurs produits et aux clients de les acheter facilement. Nous facilitons les transactions entre acheteurs et vendeurs tout en prélevant une commission de 10% sur chaque vente." },
+          { title: "2. Inscription et compte", content: "Pour utiliser Marché+, vous devez créer un compte avec une adresse email valide. Vous êtes responsable de la sécurité de votre compte et de toutes les activités qui s'y déroulent. Marché+ se réserve le droit de suspendre tout compte en cas d'abus." },
+          { title: "3. Commandes et paiements", content: "Les commandes sont passées en ligne et confirmées par WhatsApp. Le paiement s'effectue en ligne ou à la livraison. Après confirmation du paiement, la commande est traitée dans les 24-48 heures." },
+          { title: "4. Livraison", content: "Marché+ assure la livraison dans les principales villes du Mali. Les délais de livraison varient entre 1 et 5 jours ouvrables selon votre localisation. Les frais de livraison sont calculés en fonction de la distance." },
+          { title: "5. Retours et remboursements", content: "Un produit peut être retourné dans les 48 heures suivant la réception si il est défectueux ou ne correspond pas à la description. Contactez-nous sur WhatsApp au +223 91 09 05 23 pour initier un retour. Les remboursements sont effectués dans les 5 jours ouvrables." },
+          { title: "6. Vendeurs", content: "Les vendeurs doivent s'inscrire et être approuvés par Marché+ avant de vendre. Une commission de 10% est prélevée sur chaque vente. Les vendeurs sont responsables de la qualité et de la conformité de leurs produits." },
+          { title: "7. Protection des données", content: "Marché+ collecte et utilise vos données personnelles uniquement pour traiter vos commandes et améliorer nos services. Vos données ne sont jamais vendues à des tiers. Vous pouvez demander la suppression de vos données à tout moment." },
+          { title: "8. Contact", content: "Pour toute question, contactez-nous sur WhatsApp au +223 91 09 05 23 ou par email à kone91139@gmail.com. Notre équipe est disponible du lundi au samedi de 8h à 20h." },
+        ].map(s => (
           <div key={s.title} style={{ marginBottom: 24 }}>
             <h2 style={{ fontWeight: 700, fontSize: 16, color: "#6B21A8", marginBottom: 8 }}>{s.title}</h2>
             <p style={{ fontSize: 14, color: "#6B7280", lineHeight: 1.8 }}>{s.content}</p>
@@ -56,9 +64,8 @@ function ConditionsPage({ onBack }) {
 
 // ── Auth ──────────────────────────────────────────────────────────
 function AuthPage({ onAuth }) {
-  const hour = Number(new Intl.DateTimeFormat("fr-FR", { hour: "numeric", hourCycle: "h23", timeZone: "Africa/Bamako" }).format(new Date()));
+  const hour = new Date().getHours();
   const greeting = hour < 12 ? "Bonjour" : hour < 18 ? "Bon après-midi" : "Bonsoir";
-  const emoji = hour < 12 ? "🌅" : hour < 18 ? "☀️" : "🌙";
   const [mode, setMode]       = useState("login");
   const [email, setEmail]     = useState("");
   const [password, setPass]   = useState("");
@@ -67,8 +74,6 @@ function AuthPage({ onAuth }) {
   const [registration, setRegistration] = useState({ name: "", phone: "", shop: "", shopDescription: "", neighborhood: "", category: "Mode" });
   const [loading, setLoading] = useState(false);
   const [error, setError]     = useState("");
-  const [showConditions, setShowConditions] = useState(false);
-  const [acceptedTerms, setAcceptedTerms] = useState(false);
 
   const submit = async () => {
     const normalizedEmail = email.trim().toLowerCase();
@@ -84,10 +89,6 @@ function AuthPage({ onAuth }) {
       setError("Les mots de passe ne correspondent pas.");
       return;
     }
-    if (mode === "signup" && !acceptedTerms) {
-      setError("Veuillez lire et accepter les conditions d'utilisation.");
-      return;
-    }
     if (mode === "signup" && (!registration.name.trim() || !registration.phone.trim())) {
       setError("Veuillez renseigner votre nom et votre téléphone.");
       return;
@@ -100,7 +101,7 @@ function AuthPage({ onAuth }) {
     setError(""); setLoading(true);
     const fn = mode === "login"
       ? supabase.auth.signInWithPassword({ email: normalizedEmail, password })
-      : supabase.auth.signUp({ email: normalizedEmail, password, options: { data: { account_type: accountType, ...registration, terms_accepted_at: new Date().toISOString() } } });
+      : supabase.auth.signUp({ email: normalizedEmail, password, options: { data: { account_type: accountType, ...registration } } });
     const { data, error: e } = await fn;
     setLoading(false);
     if (e) { setError(e.message); return; }
@@ -114,10 +115,6 @@ function AuthPage({ onAuth }) {
   };
 
   const continueWithGoogle = async () => {
-    if (mode === "signup" && !acceptedTerms) {
-      setError("Veuillez lire et accepter les conditions d'utilisation.");
-      return;
-    }
     setError("");
     const { error: googleError } = await supabase.auth.signInWithOAuth({
       provider: "google",
@@ -126,18 +123,16 @@ function AuthPage({ onAuth }) {
     if (googleError) setError("Connexion Google indisponible. Activez Google dans Supabase Auth.");
   };
 
-  if (showConditions) return <ConditionsPage onBack={() => setShowConditions(false)} />;
-
   return (
     <div className="store-auth" style={{ minHeight: "100vh", background: "linear-gradient(135deg, #4C1D95 0%, #6B21A8 60%, #D4AF37 100%)", display: "flex", alignItems: "center", justifyContent: "center", padding: 20 }}>
       <div style={{ width: "100%", maxWidth: 420 }}>
-        <div className="auth-brand">
-          <div className="auth-brand-name">
-            <span>Marché<span>+</span></span>
+        <div style={{ textAlign: "center", marginBottom: 32 }}>
+          <img src="/logo.png" alt="Marché+" style={{ height: 80, objectFit: "contain", marginBottom: 12 }} onError={e => e.target.style.display="none"} />
+          <div style={{ background: "rgba(255,255,255,0.15)", borderRadius: 99, padding: "8px 20px", display: "inline-block", marginBottom: 12, fontSize: 15, color: "#fff", fontWeight: 600 }}>
+            {greeting} ! Bienvenue sur Marché+
           </div>
-          <div className="auth-greeting-label"><span aria-hidden="true">{emoji}</span>{greeting} · Marché+ Mali</div>
-          <h1>{mode === "login" ? "Heureux de vous revoir." : "Bienvenue dans la communauté."}</h1>
-          <p>{mode === "login" ? "Retrouvez vos boutiques et produits préférés." : "Découvrez les boutiques locales et partagez vos trouvailles."}</p>
+          <h1 style={{ fontWeight: 900, fontSize: 32, color: "#fff", letterSpacing: "-1px" }}>Marché+</h1>
+          <p style={{ color: "rgba(255,255,255,0.7)", fontSize: 14, marginTop: 4 }}>VOS ACCESSOIRES, VOTRE STYLE.</p>
         </div>
         <div style={{ background: "#fff", borderRadius: 24, padding: "32px 28px", boxShadow: "0 24px 60px rgba(0,0,0,0.2)" }}>
           <h2 style={{ fontWeight: 800, fontSize: 22, marginBottom: 6, color: "#1A0A2E" }}>{mode === "login" ? "Connexion" : "Créer un compte"}</h2>
@@ -174,26 +169,6 @@ function AuthPage({ onAuth }) {
           ))}
           {mode === "signup" && <input type="password" placeholder="Confirmer le mot de passe" value={passwordConfirmation} required minLength={8} onChange={e => setPasswordConfirmation(e.target.value)}
             style={{ width: "100%", padding: "13px 16px", borderRadius: 12, border: "1.5px solid #E8E0FF", fontSize: 14, marginBottom: 12, background: "#F5F2FF" }} />}
-          {mode === "signup" && (
-            <section className="auth-terms" aria-labelledby="auth-terms-title">
-              <details className="auth-terms-details" open>
-                <summary id="auth-terms-title">Conditions d’utilisation</summary>
-                <div className="auth-terms-content">
-                  {TERMS_SECTIONS.filter(section => accountType !== "buyer" || section.title !== "6. Vendeurs").map(section => (
-                    <section key={section.title}>
-                      <h3>{section.title}</h3>
-                      <p>{section.content}</p>
-                    </section>
-                  ))}
-                </div>
-                <button type="button" className="auth-terms-full" onClick={() => setShowConditions(true)}>Ouvrir les conditions en plein écran</button>
-              </details>
-              <label className="auth-terms-consent">
-                <input type="checkbox" checked={acceptedTerms} onChange={e => { setAcceptedTerms(e.target.checked); setError(""); }} />
-                <span>J’ai lu et j’accepte les conditions d’utilisation.</span>
-              </label>
-            </section>
-          )}
           {error && <p style={{ color: "#DC2626", fontSize: 13, marginBottom: 12 }}>✗ {error}</p>}
           <button onClick={submit} disabled={loading} style={{ width: "100%", background: "linear-gradient(135deg, #6B21A8, #4C1D95)", color: "#fff", border: "none", padding: "14px", borderRadius: 12, fontWeight: 700, fontSize: 16, marginBottom: 16, boxShadow: "0 8px 24px rgba(107,33,168,0.3)", opacity: loading ? 0.7 : 1 }}>
             {loading ? "Chargement..." : mode === "login" ? "Se connecter" : "Créer mon compte"}
@@ -209,7 +184,7 @@ function AuthPage({ onAuth }) {
           </button>
           <p style={{ textAlign: "center", fontSize: 13, color: "#9CA3AF" }}>
             {mode === "login" ? "Pas encore de compte ? " : "Déjà un compte ? "}
-            <span onClick={() => { setMode(mode === "login" ? "signup" : "login"); setAcceptedTerms(false); setError(""); }} style={{ color: "#6B21A8", fontWeight: 700, cursor: "pointer" }}>
+            <span onClick={() => setMode(mode === "login" ? "signup" : "login")} style={{ color: "#6B21A8", fontWeight: 700, cursor: "pointer" }}>
               {mode === "login" ? "S'inscrire" : "Se connecter"}
             </span>
           </p>
@@ -240,40 +215,40 @@ function Navbar({ page, setPage, cartCount, user, onLogout, onProfile, favCount,
 
       {/* Actions desktop */}
       <div className="nav-user" style={{ display: "flex", alignItems: "center", gap: 8 }}>
-        <button onClick={onChat} className="nav-icon-button" style={{ background: "#F5F2FF", color: "#6B21A8", border: "none", padding: "8px 14px", borderRadius: 99, fontWeight: 600, fontSize: 13 }}>💬 Chat</button>
+        <button onClick={onChat} className="nav-icon-button" style={{ background: "#F5F2FF", color: "#6B21A8", border: "none", padding: "8px 14px", borderRadius: 99, fontWeight: 600, fontSize: 13 }}><MessageCircle size={16} /> Chat</button>
         <button onClick={onVendor} style={{ background: hasVendor ? "#D1FAE5" : "linear-gradient(135deg, #6B21A8, #4C1D95)", color: hasVendor ? "#059669" : "#fff", border: "none", padding: "8px 14px", borderRadius: 99, fontSize: 13, fontWeight: 600 }}>
-          🏪 {hasVendor ? "Ma boutique" : "Vendre"}
+          <Store size={16} /> {hasVendor ? "Ma boutique" : "Vendre"}
         </button>
         <button onClick={() => setPage("cart")} style={{ position: "relative", background: cartCount > 0 ? "#6B21A8" : "#F5F2FF", color: cartCount > 0 ? "#fff" : "#6B21A8", border: "none", padding: "8px 14px", borderRadius: 99, fontWeight: 700, fontSize: 14 }}>
-          🛒 {cartCount > 0 && cartCount}
+          <ShoppingCart size={17} aria-label="Panier" /> {cartCount > 0 && cartCount}
         </button>
         <button onClick={() => setPage("favorites")} style={{ background: "#F5F2FF", color: "#6B21A8", border: "none", padding: "8px 12px", borderRadius: 99, fontSize: 16 }}>
-          {favCount > 0 ? "❤️" : "🤍"} {favCount > 0 && <span style={{ fontSize: 12 }}>{favCount}</span>}
+          <Heart size={17} fill={favCount > 0 ? "currentColor" : "none"} aria-label="Favoris" /> {favCount > 0 && <span style={{ fontSize: 12 }}>{favCount}</span>}
         </button>
         <button onClick={onProfile} style={{ background: "#EDE9FE", color: "#6B21A8", border: "none", padding: "8px 14px", borderRadius: 99, fontWeight: 600, fontSize: 13 }}>
-          👤 {user?.email?.split("@")[0]}
+          <UserRound size={16} /> {user?.email?.split("@")[0]}
         </button>
         <button onClick={onDarkMode} style={{ background: darkMode ? "#D4AF37" : "#F5F2FF", color: darkMode ? "#1A0A2E" : "#6B21A8", border: "none", width: 36, height: 36, borderRadius: "50%", fontSize: 16, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" }}>
-          {darkMode ? "☀️" : "🌙"}
+          {darkMode ? <Sun size={17} aria-label="Mode clair" /> : <Moon size={17} aria-label="Mode sombre" />}
         </button>
-        <button onClick={onLogout} className="nav-icon-button" style={{ background: "none", border: "none", color: "#9CA3AF", fontSize: 13, cursor: "pointer" }}>🚪 Déconnexion</button>
+        <button onClick={onLogout} className="nav-icon-button" style={{ background: "none", border: "none", color: "#9CA3AF", fontSize: 13, cursor: "pointer" }}><LogOut size={15} /> Déconnexion</button>
       </div>
 
       {/* Mobile menu button */}
       <div style={{ display: "flex", alignItems: "center", gap: 6, marginLeft: "auto" }} className="nav-mob">
-        <button type="button" onClick={() => setMenuOpen(open => !open)} style={{ background: "none", border: "none", color: "#6B21A8" }} aria-label={menuOpen ? "Fermer le menu" : "Ouvrir le menu"} aria-expanded={menuOpen} aria-controls="mobile-dropdown">☰</button>
+        <button type="button" onClick={() => setMenuOpen(open => !open)} style={{ background: "none", border: "none", color: "#6B21A8" }} aria-label={menuOpen ? "Fermer le menu" : "Ouvrir le menu"} aria-expanded={menuOpen} aria-controls="mobile-dropdown"><Menu size={23} /></button>
       </div>
     </nav>
     {menuOpen && (
       <div id="mobile-dropdown" className="mobile-dropdown" style={{ position: "fixed", top: 76, left: 0, right: 0, background: "#fff", borderBottom: "1px solid #E8E0FF", padding: 16, display: "flex", flexDirection: "column", gap: 4, boxShadow: "0 8px 24px rgba(107,33,168,0.1)", zIndex: 300 }}>
-        {[{ key: "shop", label: "Boutique", icon: "🛍️" }, { key: "orders", label: "Commandes", icon: "📦" }, { key: "tracking", label: "Suivi", icon: "📍" }, { key: "cart", label: `Panier${cartCount > 0 ? ` (${cartCount})` : ""}`, icon: "🛒" }, { key: "favorites", label: `Favoris${favCount > 0 ? ` (${favCount})` : ""}`, icon: "❤️" }].map(({ key, label, icon }) => (
-          <button key={key} onClick={() => { setPage(key); setMenuOpen(false); }} className="mobile-nav-link" style={{ background: page === key ? "#EDE9FE" : "transparent", color: page === key ? "#6B21A8" : "#1A0A2E", border: "none", padding: "12px 16px", borderRadius: 10, fontWeight: page === key ? 700 : 400, fontSize: 15, textAlign: "left" }}>{icon} {label}</button>
+        {[{ key: "shop", label: "Boutique", Icon: ShoppingBag }, { key: "orders", label: "Commandes", Icon: Package }, { key: "tracking", label: "Suivi", Icon: MapPin }, { key: "cart", label: `Panier${cartCount > 0 ? ` (${cartCount})` : ""}`, Icon: ShoppingCart }, { key: "favorites", label: `Favoris${favCount > 0 ? ` (${favCount})` : ""}`, Icon: Heart }].map(({ key, label, Icon }) => (
+          <button key={key} onClick={() => { setPage(key); setMenuOpen(false); }} className="mobile-nav-link" style={{ background: page === key ? "#EDE9FE" : "transparent", color: page === key ? "#6B21A8" : "#1A0A2E", border: "none", padding: "12px 16px", borderRadius: 10, fontWeight: page === key ? 700 : 400, fontSize: 15, textAlign: "left" }}><Icon size={17} /> {label}</button>
         ))}
-        <button onClick={() => { onVendor(); setMenuOpen(false); }} className="mobile-nav-link" style={{ background: "linear-gradient(135deg, #6B21A8, #4C1D95)", color: "#fff", border: "none", padding: "12px 16px", borderRadius: 10, fontWeight: 700, fontSize: 15, textAlign: "left" }}>🏪 {hasVendor ? "Ma boutique" : "Vendre"}</button>
-        <button onClick={() => { onProfile(); setMenuOpen(false); }} className="mobile-nav-link" style={{ background: "#F5F2FF", color: "#6B21A8", border: "none", padding: "12px 16px", borderRadius: 10, fontWeight: 600, fontSize: 15, textAlign: "left" }}>👤 Mon profil</button>
-        <button onClick={() => { onChat(); setMenuOpen(false); }} className="mobile-nav-link" style={{ background: "#F5F2FF", color: "#6B21A8", border: "none", padding: "12px 16px", borderRadius: 10, fontWeight: 600, fontSize: 15, textAlign: "left" }}>💬 Chat vendeurs</button>
-        <button onClick={() => { onDarkMode(); setMenuOpen(false); }} className="mobile-nav-link" style={{ background: "#F5F2FF", color: "#6B21A8", border: "none", padding: "12px 16px", borderRadius: 10, fontWeight: 600, fontSize: 15, textAlign: "left" }}>{darkMode ? "☀️" : "🌙"} {darkMode ? "Mode clair" : "Mode sombre"}</button>
-        <button onClick={() => { onLogout(); setMenuOpen(false); }} className="mobile-nav-link" style={{ background: "none", border: "none", color: "#DC2626", padding: "12px 16px", fontSize: 15, textAlign: "left" }}>🚪 Déconnexion</button>
+        <button onClick={() => { onVendor(); setMenuOpen(false); }} className="mobile-nav-link" style={{ background: "linear-gradient(135deg, #6B21A8, #4C1D95)", color: "#fff", border: "none", padding: "12px 16px", borderRadius: 10, fontWeight: 700, fontSize: 15, textAlign: "left" }}><Store size={17} /> {hasVendor ? "Ma boutique" : "Vendre"}</button>
+        <button onClick={() => { onProfile(); setMenuOpen(false); }} className="mobile-nav-link" style={{ background: "#F5F2FF", color: "#6B21A8", border: "none", padding: "12px 16px", borderRadius: 10, fontWeight: 600, fontSize: 15, textAlign: "left" }}><UserRound size={17} /> Mon profil</button>
+        <button onClick={() => { onChat(); setMenuOpen(false); }} className="mobile-nav-link" style={{ background: "#F5F2FF", color: "#6B21A8", border: "none", padding: "12px 16px", borderRadius: 10, fontWeight: 600, fontSize: 15, textAlign: "left" }}><MessageCircle size={17} /> Chat vendeurs</button>
+        <button onClick={() => { onDarkMode(); setMenuOpen(false); }} className="mobile-nav-link" style={{ background: "#F5F2FF", color: "#6B21A8", border: "none", padding: "12px 16px", borderRadius: 10, fontWeight: 600, fontSize: 15, textAlign: "left" }}>{darkMode ? <Sun size={17} /> : <Moon size={17} />} {darkMode ? "Mode clair" : "Mode sombre"}</button>
+        <button onClick={() => { onLogout(); setMenuOpen(false); }} className="mobile-nav-link" style={{ background: "none", border: "none", color: "#DC2626", padding: "12px 16px", fontSize: 15, textAlign: "left" }}><LogOut size={17} /> Déconnexion</button>
       </div>
     )}
     </>
@@ -284,10 +259,10 @@ function Navbar({ page, setPage, cartCount, user, onLogout, onProfile, favCount,
 // ── Bottom Navigation (mobile) ────────────────────────────────────
 function BottomNav({ page, setPage, cartCount, favCount, onProfile }) {
   const items = [
-    { key: "shop", label: "Catalogue", icon: "🛍️" },
-    { key: "cart", label: "Panier", icon: "🛒", badge: cartCount },
-    { key: "favorites", label: "Favoris", icon: "❤️", badge: favCount },
-    { key: "profile", label: "Compte", icon: "👤" },
+    { key: "shop", label: "Catalogue", Icon: ShoppingBag },
+    { key: "cart", label: "Panier", Icon: ShoppingCart, badge: cartCount },
+    { key: "favorites", label: "Favoris", Icon: Heart, badge: favCount },
+    { key: "profile", label: "Compte", Icon: UserRound },
   ];
   return (
     <div className="bottom-nav" style={{ display: "flex", justifyContent: "space-around", alignItems: "center", padding: "8px 16px 16px", background: "rgba(255,255,255,0.85)", backdropFilter: "blur(20px)", borderTop: "1px solid rgba(107,33,168,0.08)" }}>
@@ -297,7 +272,7 @@ function BottomNav({ page, setPage, cartCount, favCount, onProfile }) {
           <button key={item.key} onClick={() => item.key === "profile" ? onProfile() : setPage(item.key)}
             style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 4, background: "none", border: "none", cursor: "pointer", position: "relative", padding: "6px 12px", borderRadius: 14, transition: "all .2s" }}>
             <div style={{ position: "relative" }}>
-              <span style={{ fontSize: 22, lineHeight: 1 }}>{item.icon}</span>
+              <item.Icon size={22} strokeWidth={1.8} />
               {item.badge > 0 && (
                 <span style={{ position: "absolute", top: -4, right: -6, background: "#D4AF37", color: "#1A0A2E", width: 18, height: 18, borderRadius: "50%", fontSize: 10, fontWeight: 800, display: "flex", alignItems: "center", justifyContent: "center" }}>{item.badge}</span>
               )}
@@ -313,41 +288,45 @@ function BottomNav({ page, setPage, cartCount, favCount, onProfile }) {
 
 // ── Product Card ──────────────────────────────────────────────────
 function ProductCard({ p, onSelect, onAdd, isFavorite, onToggleFav }) {
+  const [hovered, setHovered] = useState(false);
   const hasDiscount = p.prix_original && p.prix_original > p.price;
   const sellerName = p.vendeur_nom || p.vendor_name || "Vendeur Marché+";
   const sellerArea = p.quartier || p.vendor_quartier || "Mali";
   const verified = p.vendeur_verifie || p.vendor_verified || p.verifie;
   return (
-    <article className="product-card">
-      <div className="product-card-media">
-        <button type="button" className="product-card-image-button" onClick={() => onSelect(p)} aria-label={`Voir ${p.name}`}>
-          {p.image ? <img src={p.image} alt={p.name} onError={e => e.currentTarget.style.display = "none"} /> : <span className="product-image-fallback">M+</span>}
+    <div style={{ background: "#fff", borderRadius: 16, border: "1px solid #E8E0FF", overflow: "hidden", cursor: "pointer", transition: "all .3s", transform: hovered ? "translateY(-4px)" : "none", boxShadow: hovered ? "0 16px 40px rgba(107,33,168,0.15)" : "0 2px 8px rgba(107,33,168,0.05)" }}
+      onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)} onClick={() => onSelect(p)}>
+      <div style={{ position: "relative", height: 180, background: "#F5F2FF", overflow: "hidden" }}>
+        <img src={p.image} alt={p.name} style={{ width: "100%", height: "100%", objectFit: "cover", transition: "transform .4s", transform: hovered ? "scale(1.06)" : "scale(1)" }} onError={e => e.target.style.display = "none"} />
+        <button onClick={e => { e.stopPropagation(); onToggleFav(p); }} style={{ position: "absolute", top: 10, right: 10, width: 32, height: 32, borderRadius: "50%", background: "rgba(255,255,255,0.95)", border: "none", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 14, boxShadow: "0 2px 8px rgba(0,0,0,0.1)" }}>
+          <Heart size={16} fill={isFavorite(p.id) ? "currentColor" : "none"} />
         </button>
-        <button type="button" className="product-favorite-button" aria-label={isFavorite(p.id) ? "Retirer des favoris" : "Ajouter aux favoris"} aria-pressed={isFavorite(p.id)} onClick={() => onToggleFav(p)}>
-          {isFavorite(p.id) ? "❤️" : "🤍"}
-        </button>
-        {hasDiscount && <span className="product-discount-badge">-{p.reduction}%</span>}
-        {Number(p.stock) > 0 && Number(p.stock) <= 5 && <span className="product-stock-badge">Plus que {p.stock}</span>}
+        {hasDiscount && <div style={{ position: "absolute", top: 10, left: 10, background: "#DC2626", color: "#fff", fontSize: 10, fontWeight: 800, padding: "3px 8px", borderRadius: 99 }}>-{p.reduction}%</div>}
+        {p.stock < 10 && !hasDiscount && <div style={{ position: "absolute", top: 10, left: 10, background: "rgba(220,38,38,0.9)", color: "#fff", fontSize: 10, fontWeight: 700, padding: "3px 8px", borderRadius: 99 }}>Stock limité</div>}
       </div>
-      <div className="product-card-body">
-        <div className="product-card-topline"><span>{p.category || "Sélection locale"}</span><span className="product-rating">★ {Number(p.rating || 0).toFixed(1)}</span></div>
-        <button type="button" className="product-card-title" onClick={() => onSelect(p)}>{p.name}</button>
+      <div style={{ padding: "12px 14px" }}>
+        <div style={{ fontSize: 10, color: "#6B21A8", fontWeight: 700, textTransform: "uppercase", letterSpacing: ".08em", marginBottom: 4 }}>{p.category}</div>
+        <div style={{ fontWeight: 700, fontSize: 14, marginBottom: 6, lineHeight: 1.3, color: "#1A0A2E" }}>{p.name}</div>
+        <div style={{ display: "flex", alignItems: "center", gap: 3, marginBottom: 8 }}>
+          {[1,2,3,4,5].map(n => <span key={n} style={{ fontSize: 10, color: n <= Math.round(p.rating) ? "#D4AF37" : "#E8E0FF" }}>★</span>)}
+          <span style={{ fontSize: 11, color: "#9CA3AF", marginLeft: 2 }}>{p.rating}</span>
+        </div>
         <div className="product-meta" style={{ marginBottom: 10 }}>
           <span>{sellerName}</span>
           {verified && <span className="verified-badge">✓ Vérifié</span>}
-          <small>📍 {sellerArea}</small>
+          <small><MapPin size={12} /> {sellerArea}</small>
         </div>
-        <div className="product-card-footer">
-          <div className="product-price-stack">
-            <strong>{fmt(p.price)}</strong>
-            {hasDiscount && <small>{fmt(p.prix_original)}</small>}
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+          <div>
+            <div style={{ fontWeight: 900, fontSize: 16, color: "#D4AF37" }}>{fmt(p.price)}</div>
+            {hasDiscount && <div style={{ fontSize: 11, color: "#9CA3AF", textDecoration: "line-through" }}>{fmt(p.prix_original)}</div>}
           </div>
-          <button type="button" className="product-add-button" onClick={() => onAdd(p)}>
-            Ajouter
+          <button className="product-add-button" onClick={e => { e.stopPropagation(); onAdd(p); }} style={{ background: "linear-gradient(135deg, #6B21A8, #4C1D95)", color: "#fff", border: "none", padding: "8px 14px", borderRadius: 99, fontSize: 12, fontWeight: 700, boxShadow: "0 4px 12px rgba(107,33,168,0.25)" }}>
+            + Ajouter
           </button>
         </div>
       </div>
-    </article>
+    </div>
   );
 }
 
@@ -359,6 +338,7 @@ function HomePage({ products, onSelect, onAdd, isFavorite, onToggleFav, setPage,
   const featured = products.slice(0, 4);
   const newArrivals = products.slice(4, 8);
   const onSale = products.filter(p => p.reduction > 0).slice(0, 4);
+  const featuredPromo = (promos || []).find(promo => promo.actif);
   const localProducts = products.filter(p => p.quartier || p.vendor_quartier).slice(0, 4);
   const boutiques = [...new Map(products.filter(p => p.vendeur_id).map(p => [p.vendeur_id, p])).values()].slice(0, 4);
 
@@ -381,9 +361,9 @@ function HomePage({ products, onSelect, onAdd, isFavorite, onToggleFav, setPage,
   }, [flashSales]);
 
   const SLIDES = [
-    { title: "NOUVEAUTÉS", sub: "Chaque jour de nouveaux produits !", cta: "Découvrir", bg: "linear-gradient(135deg, #4C1D95, #6B21A8)", img: "🛍" },
-    { title: "PROMOTIONS", sub: "Jusqu'à -50% sur une sélection", cta: "Profiter", bg: "linear-gradient(135deg, #6B21A8, #D4AF37)", img: "🏷" },
-    { title: "LIVRAISON", sub: "Rapide et sécurisée partout au Mali", cta: "Commander", bg: "linear-gradient(135deg, #1A0A2E, #4C1D95)", img: "🚚" },
+    { title: "NOUVEAUTÉS", sub: "Chaque jour de nouveaux produits !", cta: "Découvrir", bg: "linear-gradient(135deg, #4C1D95, #6B21A8)", Icon: ShoppingBag },
+    { title: "PROMOTIONS", sub: "Jusqu'à -50% sur une sélection", cta: "Profiter", bg: "linear-gradient(135deg, #6B21A8, #D4AF37)", Icon: BadgePercent },
+    { title: "LIVRAISON", sub: "Rapide et sécurisée partout au Mali", cta: "Commander", bg: "linear-gradient(135deg, #1A0A2E, #4C1D95)", Icon: Truck },
   ];
 
   useEffect(() => {
@@ -400,7 +380,7 @@ function HomePage({ products, onSelect, onAdd, isFavorite, onToggleFav, setPage,
           <h1>Les belles trouvailles commencent ici.</h1>
           <p>Des boutiques locales, des pièces choisies avec soin et une expérience d’achat simple, du premier regard à la livraison.</p>
           <div className="hero-search">
-            <span>⌕</span>
+            <Search size={21} aria-hidden="true" />
             <input value={homeQuery} onChange={e => setHomeQuery(e.target.value)} placeholder="Que recherchez-vous ?" aria-label="Rechercher un produit" />
             <button onClick={() => setPage("shop")}>Explorer</button>
           </div>
@@ -416,14 +396,14 @@ function HomePage({ products, onSelect, onAdd, isFavorite, onToggleFav, setPage,
       {/* Annonces */}
       {(annonces || []).filter(a => a.actif).map(a => (
         <div key={a.id} style={{ background: a.couleur || "#6B21A8", color: "#fff", padding: "10px 20px", borderRadius: 12, marginBottom: 12, display: "flex", alignItems: "center", justifyContent: "space-between", fontSize: 14, fontWeight: 600 }}>
-          <span>📢 {a.message}</span>
+          <span><Megaphone size={16} aria-hidden="true" /> {a.message}</span>
         </div>
       ))}
 
       {/* Flash Sales */}
       {(flashSales || []).length > 0 && (
         <div style={{ background: "linear-gradient(135deg, #DC2626, #b91c1c)", borderRadius: 16, padding: "16px 20px", marginBottom: 20, color: "#fff" }}>
-          <div style={{ fontWeight: 800, fontSize: 18, marginBottom: 12 }}>⚡ FLASH SALES — Offres limitées !</div>
+          <div style={{ display: "flex", alignItems: "center", gap: 8, fontWeight: 800, fontSize: 18, marginBottom: 12 }}><Zap size={19} /> FLASH SALES — Offres limitées !</div>
           <div style={{ display: "flex", gap: 12, overflowX: "auto", paddingBottom: 4 }}>
             {(flashSales || []).map(s => (
               <div key={s.id} onClick={() => onSelect(s.produits)} style={{ background: "rgba(255,255,255,0.15)", borderRadius: 12, padding: "12px", minWidth: 180, cursor: "pointer", flexShrink: 0 }}>
@@ -433,7 +413,7 @@ function HomePage({ products, onSelect, onAdd, isFavorite, onToggleFav, setPage,
                   <span style={{ fontWeight: 900, fontSize: 15, color: "#D4AF37" }}>{new Intl.NumberFormat("fr-FR").format(Math.round((s.produits?.price || 0) * (1 - s.reduction/100)))} FCFA</span>
                   <span style={{ background: "#fff", color: "#DC2626", fontSize: 10, fontWeight: 800, padding: "2px 6px", borderRadius: 99 }}>-{s.reduction}%</span>
                 </div>
-                <div style={{ fontSize: 11, opacity: 0.8, marginTop: 4 }}>⏱ {timers[s.id] || "..."}</div>
+                <div style={{ display: "flex", alignItems: "center", gap: 5, fontSize: 11, opacity: 0.8, marginTop: 4 }}><Clock3 size={13} /> {timers[s.id] || "..."}</div>
               </div>
             ))}
           </div>
@@ -443,7 +423,7 @@ function HomePage({ products, onSelect, onAdd, isFavorite, onToggleFav, setPage,
       {/* Codes promo */}
       {(promos || []).filter(p => p.actif).length > 0 && (
         <div style={{ background: "linear-gradient(135deg, #D4AF37, #B8960C)", borderRadius: 12, padding: "12px 20px", marginBottom: 16, display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
-          <span style={{ fontWeight: 700, fontSize: 14, color: "#1A0A2E" }}>🏷 Codes promo actifs :</span>
+          <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontWeight: 700, fontSize: 14, color: "#1A0A2E" }}><Tag size={16} /> Codes promo actifs :</span>
           {(promos || []).filter(p => p.actif).map(p => (
             <span key={p.id} style={{ background: "#1A0A2E", color: "#D4AF37", fontSize: 13, fontWeight: 800, padding: "4px 12px", borderRadius: 99 }}>{p.code} — {p.reduction}%</span>
           ))}
@@ -462,7 +442,7 @@ function HomePage({ products, onSelect, onAdd, isFavorite, onToggleFav, setPage,
                 {s.cta} →
               </button>
             </div>
-            <div style={{ fontSize: 70, opacity: 0.8 }}>{s.img}</div>
+            <s.Icon size={62} strokeWidth={1.4} style={{ opacity: 0.8 }} />
           </div>
         ))}
         {/* Dots */}
@@ -474,40 +454,41 @@ function HomePage({ products, onSelect, onAdd, isFavorite, onToggleFav, setPage,
       {/* Catégories */}
       <div className="home-cats" style={{ display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: 10, marginBottom: 24 }}>
         {[
-          { label: "Mode", icon: "👗", color: "#6B21A8", bg: "#EDE9FE" },
-          { label: "Électronique", icon: "📱", color: "#1a56db", bg: "#e8f0fe" },
-          { label: "Maison", icon: "🏠", color: "#059669", bg: "#D1FAE5" },
-          { label: "Bureau", icon: "💼", color: "#D4AF37", bg: "#FEF3C7" },
+          { label: "Mode", Icon: BriefcaseBusiness, color: "#6B21A8", bg: "#EDE9FE" },
+          { label: "Électronique", Icon: Smartphone, color: "#1a56db", bg: "#e8f0fe" },
+          { label: "Maison", Icon: House, color: "#059669", bg: "#D1FAE5" },
+          { label: "Bureau", Icon: BriefcaseBusiness, color: "#D4AF37", bg: "#FEF3C7" },
         ].map(c => (
           <div key={c.label} onClick={() => setPage("shop")} style={{ background: c.bg, borderRadius: 14, padding: "16px 12px", textAlign: "center", cursor: "pointer", transition: "transform .2s" }}
             onMouseEnter={e => e.currentTarget.style.transform = "translateY(-3px)"}
             onMouseLeave={e => e.currentTarget.style.transform = "none"}>
-            <div style={{ fontSize: 28, marginBottom: 6 }}>{c.icon}</div>
+            <c.Icon size={26} strokeWidth={1.7} style={{ marginBottom: 6, color: c.color }} />
             <div style={{ fontWeight: 700, fontSize: 13, color: c.color }}>{c.label}</div>
           </div>
         ))}
       </div>
 
-      {/* Bannière promo */}
-      <div style={{ background: "linear-gradient(135deg, #D4AF37, #B8960C)", borderRadius: 14, padding: "16px 20px", marginBottom: 24, display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 10 }}>
-        <div>
-          <div style={{ fontWeight: 800, fontSize: 16, color: "#1A0A2E" }}>🎁 Code promo BIENVENUE</div>
-          <div style={{ fontSize: 13, color: "#333", marginTop: 2 }}>10% de réduction sur votre première commande !</div>
+      {featuredPromo && (
+        <div style={{ background: "linear-gradient(135deg, #D4AF37, #B8960C)", borderRadius: 14, padding: "16px 20px", marginBottom: 24, display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 10 }}>
+          <div>
+            <div style={{ display: "flex", alignItems: "center", gap: 7, fontWeight: 800, fontSize: 16, color: "#1A0A2E" }}><Gift size={18} /> Code promo {featuredPromo.code}</div>
+            <div style={{ fontSize: 13, color: "#333", marginTop: 2 }}>{featuredPromo.description || `${featuredPromo.reduction}% de réduction`}</div>
+          </div>
+          <button onClick={() => setPage("shop")} style={{ background: "#1A0A2E", color: "#D4AF37", border: "none", padding: "10px 20px", borderRadius: 99, fontWeight: 700, fontSize: 13 }}>
+            Profiter →
+          </button>
         </div>
-        <button onClick={() => setPage("shop")} style={{ background: "#1A0A2E", color: "#D4AF37", border: "none", padding: "10px 20px", borderRadius: 99, fontWeight: 700, fontSize: 13 }}>
-          Profiter →
-        </button>
-      </div>
+      )}
 
       <div style={{ background: "#fff", borderRadius: 16, border: "1px solid #E8E0FF", padding: "18px 20px", marginBottom: 24, display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 12 }}>
         {[
-          { icon: "✅", label: "Vendeurs vérifiés" },
-          { icon: "🔒", label: "Paiement sécurisé" },
-          { icon: "🚚", label: "Livraison rapide" },
-          { icon: "⭐", label: "4,8/5 avis clients" },
+          { Icon: BadgeCheck, label: "Vendeurs vérifiés" },
+          { Icon: ShieldCheck, label: "Paiement sécurisé" },
+          { Icon: Truck, label: "Livraison rapide" },
+          { Icon: Star, label: "4,8/5 avis clients" },
         ].map(item => (
           <div key={item.label} style={{ display: "flex", alignItems: "center", gap: 10, background: "#F5F2FF", borderRadius: 12, padding: "12px 14px" }}>
-            <div style={{ width: 32, height: 32, borderRadius: "50%", background: "#EDE9FE", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 16 }}>{item.icon}</div>
+            <div style={{ width: 32, height: 32, borderRadius: "50%", background: "#EDE9FE", display: "flex", alignItems: "center", justifyContent: "center", color: "#6B21A8" }}><item.Icon size={16} /></div>
             <div style={{ fontWeight: 700, fontSize: 13, color: "#1A0A2E" }}>{item.label}</div>
           </div>
         ))}
@@ -516,7 +497,7 @@ function HomePage({ products, onSelect, onAdd, isFavorite, onToggleFav, setPage,
       {recentProducts && recentProducts.length > 0 && (
         <div style={{ marginBottom: 32 }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
-            <h2 style={{ fontWeight: 800, fontSize: 18, color: "#1A0A2E" }}>🕘 Vu récemment</h2>
+            <h2 style={{ display: "flex", alignItems: "center", gap: 7, fontWeight: 800, fontSize: 18, color: "#1A0A2E" }}><Clock3 size={18} /> Vu récemment</h2>
             <button onClick={() => setPage("shop")} style={{ background: "none", border: "1px solid #6B21A8", color: "#6B21A8", padding: "6px 14px", borderRadius: 99, fontSize: 12, fontWeight: 600 }}>Voir tout →</button>
           </div>
           <div className="home-grid" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(200px,1fr))", gap: 14 }}>
@@ -528,7 +509,7 @@ function HomePage({ products, onSelect, onAdd, isFavorite, onToggleFav, setPage,
       {recommendations && recommendations.length > 0 && (
         <div style={{ marginBottom: 32 }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
-            <h2 style={{ fontWeight: 800, fontSize: 18, color: "#1A0A2E" }}>✨ Pour vous</h2>
+            <h2 style={{ display: "flex", alignItems: "center", gap: 7, fontWeight: 800, fontSize: 18, color: "#1A0A2E" }}><Sparkles size={18} /> Pour vous</h2>
             <button onClick={() => setPage("shop")} style={{ background: "none", border: "1px solid #6B21A8", color: "#6B21A8", padding: "6px 14px", borderRadius: 99, fontSize: 12, fontWeight: 600 }}>Voir tout →</button>
           </div>
           <div className="home-grid" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(200px,1fr))", gap: 14 }}>
@@ -540,7 +521,7 @@ function HomePage({ products, onSelect, onAdd, isFavorite, onToggleFav, setPage,
       {/* Nos meilleures offres */}
       <div style={{ marginBottom: 32 }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
-          <h2 style={{ fontWeight: 800, fontSize: 18, color: "#1A0A2E" }}>⭐ Nos meilleures offres</h2>
+          <h2 style={{ display: "flex", alignItems: "center", gap: 7, fontWeight: 800, fontSize: 18, color: "#1A0A2E" }}><Star size={18} /> Nos meilleures offres</h2>
           <button onClick={() => setPage("shop")} style={{ background: "none", border: "1px solid #6B21A8", color: "#6B21A8", padding: "6px 14px", borderRadius: 99, fontSize: 12, fontWeight: 600 }}>Voir tout →</button>
         </div>
         <div className="home-grid" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(200px,1fr))", gap: 14 }}>
@@ -553,7 +534,7 @@ function HomePage({ products, onSelect, onAdd, isFavorite, onToggleFav, setPage,
         <div className="seller-grid">
           {(boutiques.length ? boutiques : [{ id: "default", nom_boutique: "Les vendeurs Marché+", description: "Une sélection locale de qualité", logo: "" }]).map(v => (
             <div className="seller-card" key={v.id}>
-              <div className="seller-avatar">{v.logo ? <img src={v.logo} alt={`Logo de ${v.nom_boutique}`} /> : "🏪"}</div>
+              <div className="seller-avatar">{v.logo ? <img src={v.logo} alt={`Logo de ${v.nom_boutique}`} /> : <Store size={23} aria-label="Boutique sans logo personnalisé" />}</div>
               <div><h3>{v.nom_boutique || "Boutique partenaire"}</h3><p>{v.description || "Produits sélectionnés avec soin"}</p><small>✓ Vendeur vérifié · Mali</small></div>
               <span className="seller-arrow">↗</span>
             </div>
@@ -570,7 +551,7 @@ function HomePage({ products, onSelect, onAdd, isFavorite, onToggleFav, setPage,
       {/* Nouveautés */}
       <div style={{ marginBottom: 32 }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
-          <h2 style={{ fontWeight: 800, fontSize: 18, color: "#1A0A2E" }}>🆕 Nouveautés</h2>
+          <h2 style={{ display: "flex", alignItems: "center", gap: 7, fontWeight: 800, fontSize: 18, color: "#1A0A2E" }}><Sparkles size={18} /> Nouveautés</h2>
           <button onClick={() => setPage("shop")} style={{ background: "none", border: "1px solid #6B21A8", color: "#6B21A8", padding: "6px 14px", borderRadius: 99, fontSize: 12, fontWeight: 600 }}>Voir tout →</button>
         </div>
         <div className="home-grid" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(200px,1fr))", gap: 14 }}>
@@ -581,13 +562,13 @@ function HomePage({ products, onSelect, onAdd, isFavorite, onToggleFav, setPage,
       {/* Avantages */}
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(140px,1fr))", gap: 12, marginBottom: 32 }}>
         {[
-          { icon: "✅", title: "Produits de qualité", desc: "Sélectionnés avec soin" },
-          { icon: "💰", title: "Prix compétitifs", desc: "Meilleurs prix du marché" },
-          { icon: "🚚", title: "Livraison rapide", desc: "1-3 jours au Mali" },
-          { icon: "🎧", title: "Support à l'écoute", desc: "Via WhatsApp" },
+          { Icon: CheckCircle2, title: "Produits de qualité", desc: "Sélectionnés avec soin" },
+          { Icon: CreditCard, title: "Prix compétitifs", desc: "Meilleurs prix du marché" },
+          { Icon: Truck, title: "Livraison rapide", desc: "1-3 jours au Mali" },
+          { Icon: MessageCircle, title: "Support à l'écoute", desc: "Via WhatsApp" },
         ].map(a => (
           <div key={a.title} style={{ background: "#fff", borderRadius: 14, padding: "16px 12px", textAlign: "center", border: "1px solid #E8E0FF" }}>
-            <div style={{ fontSize: 28, marginBottom: 8 }}>{a.icon}</div>
+            <a.Icon size={25} strokeWidth={1.7} style={{ marginBottom: 8, color: "#16724F" }} />
             <div style={{ fontWeight: 700, fontSize: 13, color: "#6B21A8", marginBottom: 4 }}>{a.title}</div>
             <div style={{ fontSize: 11, color: "#9CA3AF" }}>{a.desc}</div>
           </div>
@@ -596,7 +577,7 @@ function HomePage({ products, onSelect, onAdd, isFavorite, onToggleFav, setPage,
 
       {/* Bannière parrainage */}
       <div style={{ background: "linear-gradient(135deg, #4C1D95, #6B21A8)", borderRadius: 16, padding: "24px 28px", textAlign: "center", color: "#fff" }}>
-        <div style={{ fontSize: 36, marginBottom: 10 }}>🎁</div>
+        <Gift size={32} strokeWidth={1.7} style={{ marginBottom: 10 }} />
         <h3 style={{ fontWeight: 800, fontSize: 18, marginBottom: 6 }}>Invitez vos amis — Gagnez 1 000 FCFA !</h3>
         <p style={{ fontSize: 13, opacity: 0.8, marginBottom: 16 }}>Pour chaque ami qui commande, recevez 1 000 FCFA de réduction</p>
         <button onClick={() => setPage("profile")} style={{ background: "#D4AF37", color: "#1A0A2E", border: "none", padding: "10px 24px", borderRadius: 99, fontWeight: 700, fontSize: 14 }}>
@@ -614,7 +595,7 @@ function ShopPage({ products, onAdd, onSelect, favorites, onToggleFav, isFavorit
   const [sortBy, setSortBy] = useState("featured");
   const CATS = ["Tous", "Mode", "Électronique", "Maison", "Bureau"];
   const SORT_OPTIONS = [
-    { value: "featured", label: "Meilleures notes" },
+    { value: "featured", label: "Populaires" },
     { value: "priceAsc", label: "Prix ↑" },
     { value: "priceDesc", label: "Prix ↓" },
     { value: "discount", label: "Promotions" },
@@ -651,33 +632,18 @@ function ShopPage({ products, onAdd, onSelect, favorites, onToggleFav, isFavorit
         default: return (b.rating ?? 0) - (a.rating ?? 0);
       }
     });
-  const categoryCounts = CATS.reduce((counts, category) => {
-    counts[category] = category === "Tous" ? products.length : products.filter(product => product.category === category).length;
-    return counts;
-  }, {});
 
   return (
     <div className="store-shop" style={{ maxWidth: 1100, margin: "0 auto", padding: "20px 16px" }}>
-      <header className="shop-heading">
-        <div>
-          <span className="eyebrow">MARCHÉ+ · SÉLECTION LOCALE</span>
-          <h1>Le catalogue</h1>
-          <p>Des trouvailles de vendeurs locaux, réunies au même endroit.</p>
-        </div>
-        <div className="shop-heading-mark"><span>À DÉCOUVRIR</span><strong>{products.length}</strong><small>produits sélectionnés</small></div>
-      </header>
-
-      <div className="shop-controls">
-        <label className="shop-search-field">
-          <span aria-hidden="true">⌕</span>
-          <input aria-label="Rechercher un produit" placeholder="Rechercher un produit, une catégorie…" value={search} onChange={e => setSearch(e.target.value)} />
-          {search && <button type="button" onClick={() => setSearch("")} aria-label="Effacer la recherche">×</button>}
-        </label>
-        <label className="shop-sort-field"><span>Trier par</span>
-          <select value={sortBy} onChange={e => setSortBy(e.target.value)}>
-            {SORT_OPTIONS.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
-          </select>
-        </label>
+      <div style={{ display: "flex", gap: 10, marginBottom: 16, flexWrap: "wrap", alignItems: "center" }}>
+        <input placeholder="🔍 Rechercher un produit..." value={search} onChange={e => setSearch(e.target.value)}
+          style={{ flex: 1, minWidth: 200, padding: "11px 18px", borderRadius: 99, border: "1.5px solid #E8E0FF", fontSize: 14, background: "#fff" }} />
+        <select value={sortBy} onChange={e => setSortBy(e.target.value)}
+          style={{ minWidth: 150, padding: "11px 16px", borderRadius: 99, border: "1.5px solid #E8E0FF", fontSize: 14, background: "#fff", color: "#1A0A2E" }}>
+          {SORT_OPTIONS.map(option => (
+            <option key={option.value} value={option.value}>{option.label}</option>
+          ))}
+        </select>
         <button onClick={() => {
           if (!('webkitSpeechRecognition' in window || 'SpeechRecognition' in window)) { alert("Recherche vocale non supportée sur ce navigateur"); return; }
           const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -685,36 +651,38 @@ function ShopPage({ products, onAdd, onSelect, favorites, onToggleFav, isFavorit
           recognition.lang = "fr-FR";
           recognition.start();
           recognition.onresult = (e) => setSearch(e.results[0][0].transcript);
-        }} className="shop-voice-search" aria-label="Recherche vocale" title="Recherche vocale">
-          🎙
+        }} style={{ background: "#6B21A8", color: "#fff", border: "none", width: 44, height: 44, borderRadius: "50%", fontSize: 18, cursor: "pointer", flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center" }}>
+          🎤
         </button>
       </div>
 
-      <div className="shop-category-list" aria-label="Filtrer par catégorie">
+      <div style={{ display: "flex", gap: 8, marginBottom: 20, overflowX: "auto", paddingBottom: 4, alignItems: "center" }}>
         {CATS.map(c => (
-          <button key={c} onClick={() => setCat(c)} className={`shop-category-chip${cat === c ? " is-active" : ""}`} aria-pressed={cat === c}>
-            {c}<span>{categoryCounts[c]}</span>
+          <button key={c} onClick={() => setCat(c)} style={{ background: cat === c ? "#6B21A8" : "#fff", color: cat === c ? "#fff" : "#6B7280", border: `1.5px solid ${cat === c ? "#6B21A8" : "#E8E0FF"}`, padding: "8px 18px", borderRadius: 99, fontWeight: cat === c ? 700 : 500, fontSize: 13, flexShrink: 0 }}>
+            {c}
           </button>
         ))}
+        {(search || cat !== "Tous") && (
+          <button onClick={() => { setSearch(""); setCat("Tous"); setSortBy("featured"); }} style={{ background: "#F5F2FF", color: "#6B21A8", border: "none", padding: "8px 14px", borderRadius: 99, fontWeight: 700, fontSize: 12, marginLeft: "auto" }}>
+            Réinitialiser
+          </button>
+        )}
       </div>
 
-      <div className="shop-results-heading">
-        <div><span className="eyebrow">VOTRE PROCHAINE TROUVAILLE</span><h2>{cat === "Tous" ? "Tous les produits" : cat}</h2></div>
-        <span>{filtered.length} résultat{filtered.length !== 1 ? "s" : ""}</span>
-        {(search || cat !== "Tous" || sortBy !== "featured") && <button onClick={() => { setSearch(""); setCat("Tous"); setSortBy("featured"); }}>Effacer les filtres</button>}
-      </div>
-
-      {filtered.length === 0 && (
-        <div className="shop-empty-state">
-          <div className="shop-empty-icon">⌕</div>
-          <h3>Aucun produit trouvé</h3>
-          <p>Essayez un autre mot-clé ou élargissez votre sélection.</p>
-          <button onClick={() => { setSearch(""); setCat("Tous"); setSortBy("featured"); }}>Voir tous les produits</button>
+      {filtered.length === 0 ? (
+        <div style={{ textAlign: "center", padding: "60px 0", color: "#9CA3AF" }}>
+          <div style={{ fontSize: 48, marginBottom: 12 }}>🔍</div>
+          <div style={{ fontWeight: 600 }}>Aucun produit trouvé</div>
+          <div style={{ marginTop: 8, fontSize: 14 }}>Essayez un autre mot-clé ou réinitialisez les filtres.</div>
+        </div>
+      ) : (
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12, fontSize: 13, color: "#6B7280" }}>
+          <span>{filtered.length} produit{filtered.length > 1 ? "s" : ""} trouvé{filtered.length > 1 ? "s" : ""}</span>
         </div>
       )}
 
       {filtered.length > 0 && (
-        <div className="product-grid shop-product-grid">
+        <div className="product-grid" style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 10 }}>
           {filtered.map(p => <ProductCard key={p.id} p={p} onSelect={onSelect} onAdd={onAdd} isFavorite={isFavorite} onToggleFav={onToggleFav} />)}
         </div>
       )}
@@ -749,7 +717,7 @@ const [saving, setSaving] = useState(false);
 
   return (
     <div style={{ marginTop: 32 }}>
-      <h2 style={{ fontWeight: 800, fontSize: 18, marginBottom: 16, color: "#1A0A2E" }}>⭐ Avis clients ({avis.length})</h2>
+      <h2 style={{ display: "flex", alignItems: "center", gap: 8, fontWeight: 800, fontSize: 18, marginBottom: 16, color: "#1A0A2E" }}><Star size={18} /> Avis clients ({avis.length})</h2>
       {avis.length > 0 && (
         <div style={{ background: "#F5F2FF", borderRadius: 14, padding: "16px 20px", marginBottom: 20, display: "flex", alignItems: "center", gap: 16 }}>
           <div style={{ textAlign: "center" }}>
@@ -761,13 +729,13 @@ const [saving, setSaving] = useState(false);
       )}
       {user && (
         <div style={{ background: "#fff", borderRadius: 14, border: "1px solid #E8E0FF", padding: "20px", marginBottom: 20 }}>
-          <h3 style={{ fontWeight: 700, fontSize: 15, marginBottom: 14, color: "#6B21A8" }}>✍️ Laisser un avis</h3>
+          <h3 style={{ display: "flex", alignItems: "center", gap: 8, fontWeight: 700, fontSize: 15, marginBottom: 14, color: "#6B21A8" }}><MessageCircle size={17} /> Laisser un avis</h3>
           <div style={{ display: "flex", gap: 8, marginBottom: 12 }}>
             {[1,2,3,4,5].map(n => <button key={n} onClick={() => setNote(n)} style={{ width: 36, height: 36, borderRadius: "50%", background: n <= note ? "#D4AF37" : "#F5F2FF", color: n <= note ? "#fff" : "#9CA3AF", border: "none", fontSize: 16, cursor: "pointer" }}>★</button>)}
           </div>
           {/* Photo avis */}
           <div style={{ marginBottom: 12 }}>
-            <label style={{ fontSize: 12, fontWeight: 600, color: "#6B21A8", display: "block", marginBottom: 6 }}>📷 Photo (optionnel)</label>
+            <label style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12, fontWeight: 600, color: "#6B21A8", marginBottom: 6 }}><ImagePlus size={14} /> Photo (optionnel)</label>
             <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
               <input type="file" accept="image/*" id="avis-photo" style={{ display: "none" }} onChange={async e => {
                 const file = e.target.files[0]; if (!file) return;
@@ -776,7 +744,7 @@ const [saving, setSaving] = useState(false);
                 reader.readAsDataURL(file);
               }} />
               <button onClick={() => document.getElementById("avis-photo").click()} style={{ background: "#F5F2FF", color: "#6B21A8", border: "1.5px dashed #E8E0FF", padding: "8px 16px", borderRadius: 10, fontSize: 13, cursor: "pointer" }}>
-                📷 Ajouter une photo
+                <ImagePlus size={15} /> Ajouter une photo
               </button>
               {avisPhoto && <img src={avisPhoto} alt="aperçu" style={{ width: 60, height: 60, borderRadius: 8, objectFit: "cover" }} />}
             </div>
@@ -793,7 +761,7 @@ const [saving, setSaving] = useState(false);
           <div key={a.id} style={{ background: "#fff", borderRadius: 14, border: "1px solid #E8E0FF", padding: "16px 18px" }}>
             <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 8 }}>
               <div>
-                <div style={{ fontWeight: 700, fontSize: 14 }}>👤 {a.client_nom}</div>
+                <div style={{ display: "flex", alignItems: "center", gap: 6, fontWeight: 700, fontSize: 14 }}><UserRound size={15} /> {a.client_nom}</div>
                 <div style={{ display: "flex", gap: 1 }}>{[1,2,3,4,5].map(n => <span key={n} style={{ fontSize: 12, color: n <= a.note ? "#D4AF37" : "#E8E0FF" }}>★</span>)}</div>
               </div>
               <div style={{ fontSize: 11, color: "#9CA3AF" }}>{new Date(a.created_at).toLocaleDateString("fr-FR")}</div>
@@ -816,28 +784,21 @@ function ProductDetailPage({ product: p, onAdd, onBack, isFavorite, onToggleFav,
 
   useEffect(() => {
     if (p) onViewed?.(p);
-  }, [p.id, onViewed]);
+  }, [p, onViewed]);
   useEffect(() => {
-    setMainImg(p.image);
-    setQty(1);
-    setColor("");
-    setSize("");
     window.scrollTo(0, 0);
   }, [p.id]);
   const images = p.images ? (Array.isArray(p.images) ? p.images : p.images.split(",").filter(Boolean)) : [p.image];
   const colors = p.colors ? p.colors.split(",").map(s => s.trim()) : [];
   const sizes  = p.sizes  ? p.sizes.split(",").map(s => s.trim())  : [];
   const hasDiscount = p.prix_original && p.prix_original > p.price;
-  const stock = Math.max(0, Number(p.stock) || 0);
-  const hasMissingVariant = (colors.length > 0 && !selColor) || (sizes.length > 0 && !selSize);
-  const canAddToCart = stock > 0 && !hasMissingVariant;
 
   return (
-    <div className="store-detail product-detail-page" style={{ maxWidth: 1120, margin: "0 auto", padding: "20px 16px" }}>
-      <button className="product-back-button" onClick={onBack}>← Retour au catalogue</button>
+    <div className="store-detail" style={{ maxWidth: 1000, margin: "0 auto", padding: "20px 16px" }}>
+      <button onClick={onBack} style={{ background: "none", border: "none", color: "#6B21A8", fontSize: 14, cursor: "pointer", marginBottom: 20, fontWeight: 600, display: "flex", alignItems: "center", gap: 4 }}>← Retour à la boutique</button>
 
       {/* Share buttons */}
-      <div className="product-share-bar">
+      <div style={{ display: "flex", gap: 8, marginBottom: 20, flexWrap: "wrap" }}>
         {[
           { label: "WhatsApp", bg: "#25D366", url: `https://wa.me/?text=${encodeURIComponent(`Regardez ce produit sur Marché+ : ${p.name} - ${fmt(p.price)}`)}` },
           { label: "Facebook", bg: "#1877F2", url: `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(window.location.href)}` },
@@ -847,69 +808,68 @@ function ProductDetailPage({ product: p, onAdd, onBack, isFavorite, onToggleFav,
         <button onClick={() => navigator.clipboard.writeText(window.location.href)} style={{ background: "#F5F2FF", color: "#6B21A8", border: "none", padding: "8px 16px", borderRadius: 99, fontSize: 13, fontWeight: 600 }}>Copier lien</button>
       </div>
 
-      <div className="detail-grid product-detail-layout" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 28, alignItems: "start" }}>
+      <div className="detail-grid" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 28, alignItems: "start" }}>
         {/* Images */}
-        <div className="product-gallery">
-          <div className="product-gallery-main">
-            {mainImg ? <img src={mainImg} alt={p.name} onError={e => e.currentTarget.style.display = "none"} /> : <span className="product-image-fallback">M+</span>}
-            {hasDiscount && <span className="product-detail-discount">-{p.reduction}%</span>}
-            <button className="product-detail-favorite" aria-label={isFavorite(p.id) ? "Retirer des favoris" : "Ajouter aux favoris"} aria-pressed={isFavorite(p.id)} onClick={() => onToggleFav(p)}>
-              {isFavorite(p.id) ? "❤️" : "🤍"}
+        <div>
+          <div style={{ borderRadius: 16, overflow: "hidden", height: 320, background: "#F5F2FF", marginBottom: 12, position: "relative" }}>
+            <img src={mainImg} alt={p.name} style={{ width: "100%", height: "100%", objectFit: "cover" }} onError={e => e.target.style.display="none"} />
+            {hasDiscount && <div style={{ position: "absolute", top: 12, left: 12, background: "#DC2626", color: "#fff", fontSize: 12, fontWeight: 800, padding: "4px 10px", borderRadius: 99 }}>-{p.reduction}%</div>}
+            <button onClick={() => onToggleFav(p)} style={{ position: "absolute", top: 12, right: 12, width: 36, height: 36, borderRadius: "50%", background: "#fff", border: "none", fontSize: 18, display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 2px 8px rgba(0,0,0,0.1)" }}>
+              <Heart size={18} fill={isFavorite(p.id) ? "currentColor" : "none"} />
             </button>
           </div>
           {images.length > 1 && (
-            <div className="product-gallery-thumbnails" aria-label="Photos du produit">
+            <div style={{ display: "flex", gap: 8 }}>
               {images.map((img, i) => (
-                <button key={i} type="button" className={mainImg === img ? "is-active" : ""} onClick={() => setMainImg(img)} aria-label={`Afficher la photo ${i + 1}`} aria-pressed={mainImg === img}>
-                  <img src={img} alt="" />
-                </button>
+                <div key={i} onClick={() => setMainImg(img)} style={{ width: 72, height: 72, borderRadius: 10, overflow: "hidden", border: `2px solid ${mainImg === img ? "#6B21A8" : "#E8E0FF"}`, cursor: "pointer" }}>
+                  <img src={img} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+                </div>
               ))}
             </div>
           )}
         </div>
 
         {/* Infos */}
-        <div className="product-purchase-panel">
-          <div className="product-detail-category">{p.category || "Sélection locale"}</div>
-          <h1>{p.name}</h1>
-          <div className="product-detail-rating">
-            <span>★ {Number(p.rating || 0).toFixed(1)}</span>
-            <span>{p.reviews || 0} avis clients</span>
+        <div>
+          <div style={{ fontSize: 11, color: "#6B21A8", fontWeight: 700, textTransform: "uppercase", letterSpacing: ".1em", marginBottom: 8 }}>{p.category}</div>
+          <h1 style={{ fontWeight: 900, fontSize: 22, color: "#1A0A2E", marginBottom: 8, lineHeight: 1.3 }}>{p.name}</h1>
+          <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 12 }}>
+            {[1,2,3,4,5].map(n => <span key={n} style={{ fontSize: 14, color: n <= Math.round(p.rating) ? "#D4AF37" : "#E8E0FF" }}>★</span>)}
+            <span style={{ fontSize: 13, color: "#9CA3AF" }}>{p.rating} ({p.reviews || 0} avis)</span>
           </div>
-          <div className="product-detail-price">
-            <strong>{fmt(p.price)}</strong>
-            {hasDiscount && <span>{fmt(p.prix_original)}</span>}
-            {hasDiscount && <small>Économisez {fmt(p.prix_original - p.price)}</small>}
+          <div style={{ display: "flex", alignItems: "baseline", gap: 10, marginBottom: 16 }}>
+            <span style={{ fontWeight: 900, fontSize: 28, color: "#D4AF37" }}>{fmt(p.price)}</span>
+            {hasDiscount && <span style={{ fontSize: 16, color: "#9CA3AF", textDecoration: "line-through" }}>{fmt(p.prix_original)}</span>}
           </div>
-          {p.description && <p className="product-detail-description">{p.description}</p>}
-          <div className={`product-detail-stock${stock === 0 ? " is-out" : stock <= 5 ? " is-low" : ""}`}>
-            <span>{stock === 0 ? "Rupture de stock" : stock <= 5 ? `Plus que ${stock} en stock` : "En stock"}</span>
-            {stock > 5 && <small>{stock} disponibles</small>}
-          </div>
+          {p.description && <p style={{ fontSize: 14, color: "#6B7280", lineHeight: 1.7, marginBottom: 16 }}>{p.description}</p>}
           {colors.length > 0 && (
-            <div className="product-option-group">
-              <div>Couleur <span>{selColor || "Choisir"}</span></div>
-              <div className="product-option-list">
-                {colors.map(c => <button type="button" key={c} onClick={() => setColor(c)} className={selColor === c ? "is-active" : ""} aria-pressed={selColor === c}>{c}</button>)}
+            <div style={{ marginBottom: 16 }}>
+              <div style={{ fontWeight: 600, fontSize: 13, marginBottom: 8 }}>Couleur : <span style={{ color: "#6B21A8" }}>{selColor || "Choisir"}</span></div>
+              <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                {colors.map(c => <button key={c} onClick={() => setColor(c)} style={{ padding: "6px 14px", borderRadius: 99, border: `2px solid ${selColor === c ? "#6B21A8" : "#E8E0FF"}`, background: selColor === c ? "#EDE9FE" : "#fff", fontWeight: selColor === c ? 700 : 400, fontSize: 13 }}>{c}</button>)}
               </div>
             </div>
           )}
           {sizes.length > 0 && (
-            <div className="product-option-group">
-              <div>Taille <span>{selSize || "Choisir"}</span></div>
-              <div className="product-option-list product-size-list">
-                {sizes.map(s => <button type="button" key={s} onClick={() => setSize(s)} className={selSize === s ? "is-active" : ""} aria-pressed={selSize === s}>{s}</button>)}
+            <div style={{ marginBottom: 16 }}>
+              <div style={{ fontWeight: 600, fontSize: 13, marginBottom: 8 }}>Taille : <span style={{ color: "#6B21A8" }}>{selSize || "Choisir"}</span></div>
+              <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                {sizes.map(s => <button key={s} onClick={() => setSize(s)} style={{ width: 40, height: 40, borderRadius: 8, border: `2px solid ${selSize === s ? "#6B21A8" : "#E8E0FF"}`, background: selSize === s ? "#EDE9FE" : "#fff", fontWeight: selSize === s ? 700 : 400, fontSize: 13 }}>{s}</button>)}
               </div>
             </div>
           )}
-          <div className="product-buy-row">
-            <div className="product-quantity-control" aria-label="Quantité">
-              <button type="button" onClick={() => setQty(value => Math.max(1, value - 1))} disabled={qty <= 1} aria-label="Diminuer la quantité">−</button>
-              <span aria-live="polite">{qty}</span>
-              <button type="button" onClick={() => setQty(value => Math.min(stock, value + 1))} disabled={qty >= stock} aria-label="Augmenter la quantité">+</button>
+          <div style={{ fontSize: 12, color: p.stock < 10 ? "#DC2626" : "#059669", fontWeight: 600, marginBottom: 16 }}>
+            {p.stock < 10 ? `⚠ Plus que ${p.stock} en stock` : `✓ ${p.stock} disponibles`}
+          </div>
+          {/* Quantité + Ajouter */}
+          <div style={{ display: "flex", gap: 10, alignItems: "center", marginBottom: 12 }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 0, border: "1.5px solid #E8E0FF", borderRadius: 99, overflow: "hidden" }}>
+              <button onClick={() => setQty(Math.max(1, qty - 1))} style={{ width: 36, height: 36, background: "none", border: "none", fontSize: 18, color: "#6B21A8", fontWeight: 700 }}>−</button>
+              <span style={{ padding: "0 12px", fontWeight: 700 }}>{qty}</span>
+              <button onClick={() => setQty(qty + 1)} style={{ width: 36, height: 36, background: "none", border: "none", fontSize: 18, color: "#6B21A8", fontWeight: 700 }}>+</button>
             </div>
-            <button type="button" className="product-detail-add" disabled={!canAddToCart} onClick={() => onAdd({ ...p, qty, color: selColor, size: selSize })}>
-              {stock === 0 ? "Indisponible" : hasMissingVariant ? "Choisissez vos options" : "Ajouter au panier"}
+            <button onClick={() => onAdd({ ...p, qty, color: selColor, size: selSize })} style={{ flex: 1, background: "linear-gradient(135deg, #6B21A8, #4C1D95)", color: "#fff", border: "none", padding: "12px", borderRadius: 99, fontWeight: 700, fontSize: 15, boxShadow: "0 8px 24px rgba(107,33,168,0.3)" }}>
+              🛒 Ajouter au panier
             </button>
           </div>
           {/* Vidéo */}
@@ -964,13 +924,13 @@ function CartPage({ cart, onRemove, onUpdateQty, goToShop, goToPayment, promoCod
             <span style={{ fontWeight: 700, minWidth: 20, textAlign: "center" }}>{item.qty}</span>
             <button onClick={() => onUpdateQty(item.id, item.qty + 1)} style={{ width: 28, height: 28, borderRadius: "50%", background: "#F5F2FF", border: "none", color: "#6B21A8", fontWeight: 700 }}>+</button>
           </div>
-          <button onClick={() => onRemove(item.id)} style={{ background: "#FEE2E2", color: "#DC2626", border: "none", width: 32, height: 32, borderRadius: "50%", fontSize: 14, flexShrink: 0 }}>✕</button>
+            <button onClick={() => onRemove(item.id)} aria-label="Retirer l’article" style={{ background: "#FEE2E2", color: "#DC2626", border: "none", width: 32, height: 32, borderRadius: "50%", display: "grid", placeItems: "center", flexShrink: 0 }}><Trash2 size={15} /></button>
         </div>
       ))}
 
       {/* Promo code */}
       <div style={{ background: "#fff", borderRadius: 14, border: "1px solid #E8E0FF", padding: "14px 16px", marginBottom: 10 }}>
-        <div style={{ fontWeight: 600, fontSize: 14, marginBottom: 10 }}>🏷 Code promo</div>
+        <div style={{ display: "flex", alignItems: "center", gap: 7, fontWeight: 600, fontSize: 14, marginBottom: 10 }}><Tag size={16} /> Code promo</div>
         {promoCode ? (
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", background: "#D1FAE5", borderRadius: 10, padding: "10px 14px" }}>
             <span style={{ color: "#059669", fontWeight: 600, fontSize: 14 }}>✓ {promoCode} — {promoLabel}</span>
@@ -986,7 +946,7 @@ function CartPage({ cart, onRemove, onUpdateQty, goToShop, goToPayment, promoCod
       </div>
 
       {/* Points */}
-      {points > 0 && <div style={{ background: "#FEF3C7", borderRadius: 10, padding: "10px 14px", marginBottom: 10, fontSize: 13, color: "#D4AF37", fontWeight: 600 }}>⭐ Vous avez {points} points de fidélité</div>}
+        {points > 0 && <div style={{ display: "flex", alignItems: "center", gap: 7, background: "#FEF3C7", borderRadius: 10, padding: "10px 14px", marginBottom: 10, fontSize: 13, color: "#D4AF37", fontWeight: 600 }}><Star size={16} /> Vous avez {points} points de fidélité</div>}
 
       {/* Total */}
       <div style={{ background: "#fff", borderRadius: 14, border: "1px solid #E8E0FF", padding: "16px", marginBottom: 16 }}>
@@ -1016,14 +976,15 @@ function CartPage({ cart, onRemove, onUpdateQty, goToShop, goToPayment, promoCod
 // ── Payment Page ──────────────────────────────────────────────────
 function PaymentPage({ cart, onConfirm, promoDiscount, promoCode }) {
   const [step, setStep] = useState(1);
-  const [form, setForm] = useState({ name: "", phone: "", address: "", method: "cash" });
+  const [form, setForm] = useState({ name: "", phone: "", address: "", method: "paydunya" });
   const [errors, setErrors] = useState({});
   const subtotal = cart.reduce((s, i) => s + i.price * i.qty, 0);
   const discount = Math.round(subtotal * promoDiscount / 100);
   const total    = subtotal - discount;
   const STEPS    = ["Livraison", "Paiement", "Confirmation"];
   const METHODS  = [
-    { key: "cash", label: "À la livraison", sub: "Payez en espèces à réception", icon: "💵" },
+    { key: "paydunya", label: "Paiement en ligne", sub: "Paiement sécurisé par carte ou wallet", icon: "💳" },
+    { key: "cash", label: "À la livraison", sub: "Payez en espèces à réception", Icon: Banknote },
   ];
 
   const StepBar = () => (
@@ -1051,6 +1012,7 @@ function PaymentPage({ cart, onConfirm, promoDiscount, promoCode }) {
       {step === 1 && (
         <div style={{ background: "#fff", borderRadius: 16, border: "1px solid #E8E0FF", padding: "24px" }}>
           <h3 style={{ fontWeight: 700, fontSize: 16, marginBottom: 20, color: "#6B21A8" }}>📍 Informations de livraison</h3>
+                    <h3 style={{ display: "flex", alignItems: "center", gap: 8, fontWeight: 700, fontSize: 16, marginBottom: 20, color: "#6B21A8" }}><MapPin size={17} /> Informations de livraison</h3>
           {[
             { label: "Nom complet", key: "name", placeholder: "Ex: Amadou Diallo", type: "text" },
             { label: "Téléphone", key: "phone", placeholder: "Ex: +223 91 09 05 23", type: "tel" },
@@ -1083,6 +1045,7 @@ function PaymentPage({ cart, onConfirm, promoDiscount, promoCode }) {
           {METHODS.map(m => (
             <div key={m.key} onClick={() => setForm(p => ({ ...p, method: m.key }))} style={{ display: "flex", alignItems: "center", gap: 14, padding: "14px 16px", borderRadius: 12, border: `2px solid ${form.method === m.key ? "#6B21A8" : "#E8E0FF"}`, marginBottom: 10, cursor: "pointer", background: form.method === m.key ? "#F5F2FF" : "#fff", transition: "all .2s" }}>
               <span style={{ fontSize: 24 }}>{m.icon}</span>
+                            <m.Icon size={21} strokeWidth={1.8} />
               <div style={{ flex: 1 }}>
                 <div style={{ fontWeight: 700, fontSize: 14 }}>{m.label}</div>
                 <div style={{ fontSize: 12, color: "#9CA3AF" }}>{m.sub}</div>
@@ -1092,6 +1055,25 @@ function PaymentPage({ cart, onConfirm, promoDiscount, promoCode }) {
               </div>
             </div>
           ))}
+
+          {form.method === "paydunya" && (
+            <div style={{ background: "#EDE9FE", borderRadius: 12, padding: "16px", marginTop: 14, border: "1px solid #6B21A8" }}>
+              <div style={{ fontWeight: 700, fontSize: 15, color: "#6B21A8", marginBottom: 10 }}>💳 Paiement sécurisé via PayDunya</div>
+              <p style={{ fontSize: 13, color: "#6B7280", marginBottom: 14 }}>Vous serez redirigé vers la page de paiement sécurisée PayDunya pour payer avec Orange Money, Moov Money ou carte bancaire.</p>
+              <button onClick={async () => {
+                const subtotal = cart.reduce((s, i) => s + i.price * i.qty, 0);
+                const discount = Math.round(subtotal * promoDiscount / 100);
+                const total = subtotal - discount;
+                try {
+                  window.location.href = await createPaydunyaInvoice(total, `Commande Marché+ — ${cart.map(i => i.name).join(", ")}`);
+                } catch (e) {
+                  alert(e.message || "Erreur de connexion PayDunya");
+                }
+              }} style={{ width: "100%", background: "linear-gradient(135deg, #6B21A8, #4C1D95)", color: "#fff", border: "none", padding: "13px", borderRadius: 99, fontWeight: 700, fontSize: 15, cursor: "pointer" }}>
+                💳 Payer maintenant
+              </button>
+            </div>
+          )}
 
           {form.method === "cash" && (
             <div style={{ background: "#F0FDF4", borderRadius: 12, padding: "16px", marginTop: 14, border: "1px solid #16A34A" }}>
@@ -1139,8 +1121,8 @@ function PaymentPage({ cart, onConfirm, promoDiscount, promoCode }) {
 }
 
 // ── Orders Page ───────────────────────────────────────────────────
-function TrackingPage({ supabase, user }) {
-  const [orderId, setOrderId] = useState(() => new URLSearchParams(window.location.search).get("suivi") || "");
+function TrackingPage({ supabase }) {
+  const [orderId, setOrderId] = useState("");
   const [order, setOrder]     = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError]     = useState("");
@@ -1149,36 +1131,15 @@ function TrackingPage({ supabase, user }) {
   const search = async () => {
     if (!orderId.trim()) return;
     setLoading(true); setError(""); setOrder(null);
-    try {
-      const { data: { session } } = await supabase.auth.getSession();
-      const response = await fetch(COMMANDES_API, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${session?.access_token || ""}` },
-        body: JSON.stringify({ action: "get", id: orderId.trim() }),
-      });
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.error);
-      setOrder(result.order);
-    } catch (requestError) {
-      setError(requestError.message || "Commande introuvable. Vérifiez le numéro.");
-    }
+    const { data } = await supabase.from("commandes").select("*").eq("id", orderId.trim()).single();
+    if (data) setOrder(data);
+    else setError("Commande introuvable. Vérifiez le numéro.");
     setLoading(false);
   };
 
-  useEffect(() => {
-    if (orderId) search();
-  }, []);
-
   const cancel = async () => {
     if (!window.confirm("Voulez-vous vraiment annuler cette commande ?")) return;
-    const { data: { session } } = await supabase.auth.getSession();
-    const response = await fetch(COMMANDES_API, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${session?.access_token || ""}` },
-      body: JSON.stringify({ action: "cancel", id: order.id }),
-    });
-    const result = await response.json();
-    if (!response.ok) { setError(result.error || "Impossible d’annuler cette commande"); return; }
+    await supabase.from("commandes").update({ status: "Annulé" }).eq("id", order.id);
     setOrder({ ...order, status: "Annulé" });
   };
 
@@ -1187,26 +1148,26 @@ function TrackingPage({ supabase, user }) {
 
   return (
     <div className="store-tracking" style={{ maxWidth: 600, margin: "0 auto", padding: "28px 16px" }}>
-      <h2 style={{ fontWeight: 800, fontSize: 22, marginBottom: 6, color: "#1A0A2E" }}>📍 Suivi de commande</h2>
+      <h2 style={{ display: "flex", alignItems: "center", gap: 8, fontWeight: 800, fontSize: 22, marginBottom: 6, color: "#1A0A2E" }}><MapPin size={20} /> Suivi de commande</h2>
       <p style={{ fontSize: 14, color: "#9CA3AF", marginBottom: 24 }}>Entrez votre numéro de commande pour suivre votre livraison</p>
 
       <div style={{ display: "flex", gap: 10, marginBottom: 24 }}>
         <input placeholder="Ex: CMD-123456" value={orderId} onChange={e => setOrderId(e.target.value.toUpperCase())} onKeyDown={e => e.key === "Enter" && search()}
           style={{ flex: 1, padding: "12px 16px", borderRadius: 12, border: "1.5px solid #E8E0FF", fontSize: 14, background: "#fff" }} />
-        <button onClick={search} disabled={loading} style={{ background: "linear-gradient(135deg, #6B21A8, #4C1D95)", color: "#fff", border: "none", padding: "12px 24px", borderRadius: 12, fontWeight: 700, fontSize: 14 }}>
-          {loading ? "..." : "Rechercher"}
+        <button onClick={search} disabled={loading} style={{ background: "linear-gradient(135deg, #6B21A8, #4C1D95)", color: "#fff", border: "none", padding: "12px 24px", borderRadius: 12, fontWeight: 700, fontSize: 14, display: "flex", alignItems: "center", gap: 7 }}>
+          <Search size={15} /> {loading ? "..." : "Rechercher"}
         </button>
       </div>
 
-      {error && <div style={{ background: "#FEE2E2", color: "#DC2626", padding: "12px 16px", borderRadius: 12, fontSize: 14, marginBottom: 16 }}>✗ {error}</div>}
+      {error && <div style={{ display: "flex", alignItems: "center", gap: 7, background: "#FEE2E2", color: "#DC2626", padding: "12px 16px", borderRadius: 12, fontSize: 14, marginBottom: 16 }}><CircleX size={16} /> {error}</div>}
 
       {order && (
         <div style={{ background: "#fff", borderRadius: 16, border: "1px solid #E8E0FF", padding: "20px" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: 10, marginBottom: 16 }}>
             <div>
               <div style={{ fontWeight: 800, fontSize: 18, color: "#6B21A8" }}>{order.id}</div>
-              <div style={{ fontSize: 13, color: "#9CA3AF", marginTop: 4 }}>👤 {order.client_nom} · 📞 {order.client_telephone}</div>
-              <div style={{ fontSize: 13, color: "#9CA3AF" }}>📍 {order.client_adresse} · 📅 {order.date}</div>
+              <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 13, color: "#9CA3AF", marginTop: 4 }}><UserRound size={13} /> {order.client_nom} <Phone size={13} /> {order.client_telephone}</div>
+              <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 13, color: "#9CA3AF" }}><MapPin size={13} /> {order.client_adresse} <CalendarDays size={13} /> {order.date}</div>
             </div>
             <div style={{ fontWeight: 900, fontSize: 20, color: "#D4AF37" }}>{fmt(order.total)}</div>
           </div>
@@ -1214,7 +1175,7 @@ function TrackingPage({ supabase, user }) {
           {order.status !== "Annulé" ? (
             <div style={{ background: "#F5F2FF", borderRadius: 12, padding: "16px", marginBottom: 16 }}>
               <div style={{ fontSize: 13, color: "#6B21A8", fontWeight: 600, marginBottom: 10 }}>
-                {order.status === "Livrée" ? "✅ Commande livrée avec succès !" : "⏳ En cours de traitement"}
+                {order.status === "Livrée" ? <><CircleCheck size={15} /> Commande livrée avec succès !</> : <><Clock3 size={15} /> En cours de traitement</>}
               </div>
               <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 6 }}>
                 {STEPS.map(s => <span key={s} style={{ fontSize: 10, color: "#9CA3AF" }}>{s}</span>)}
@@ -1225,17 +1186,17 @@ function TrackingPage({ supabase, user }) {
             </div>
           ) : (
             <div style={{ background: "#FEE2E2", borderRadius: 12, padding: "14px 16px", marginBottom: 16 }}>
-              <div style={{ fontSize: 13, color: "#DC2626", fontWeight: 600 }}>✗ Commande annulée</div>
+              <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 13, color: "#DC2626", fontWeight: 600 }}><CircleX size={15} /> Commande annulée</div>
             </div>
           )}
 
           <div style={{ display: "flex", gap: 10 }}>
             <button onClick={() => navigator.clipboard.writeText(`https://marche-plus.vercel.app/?suivi=${order.id}`)} style={{ flex: 1, background: "#F5F2FF", color: "#6B21A8", border: "none", padding: "11px", borderRadius: 12, fontWeight: 600, fontSize: 13 }}>
-              🔗 Copier le lien de suivi
+              <Link2 size={15} /> Copier le lien de suivi
             </button>
             {order.status === "En cours" && (
               <button onClick={cancel} style={{ background: "#FEE2E2", color: "#DC2626", border: "none", padding: "11px 18px", borderRadius: 12, fontWeight: 600, fontSize: 13 }}>
-                ✗ Annuler
+                <CircleX size={15} /> Annuler
               </button>
             )}
           </div>
@@ -1252,7 +1213,7 @@ function OrdersPage({ orders, loading }) {
   if (loading) return <div style={{ textAlign: "center", padding: 80, color: "#9CA3AF" }}>Chargement...</div>;
   if (orders.length === 0) return (
     <div className="store-orders store-empty" style={{ textAlign: "center", padding: "80px 20px" }}>
-      <div style={{ fontSize: 60, marginBottom: 16 }}>📦</div>
+        <Package size={44} strokeWidth={1.5} style={{ marginBottom: 16 }} />
       <h2 style={{ fontWeight: 800, fontSize: 22, color: "#1A0A2E", marginBottom: 8 }}>Aucune commande</h2>
       <p style={{ color: "#9CA3AF" }}>Vos commandes apparaîtront ici</p>
     </div>
@@ -1260,7 +1221,7 @@ function OrdersPage({ orders, loading }) {
 
   return (
     <div className="store-orders" style={{ maxWidth: 700, margin: "0 auto", padding: "20px 16px" }}>
-      <h2 style={{ fontWeight: 800, fontSize: 22, marginBottom: 20, color: "#1A0A2E" }}>📦 Commandes ({orders.length})</h2>
+        <h2 style={{ display: "flex", alignItems: "center", gap: 8, fontWeight: 800, fontSize: 22, marginBottom: 20, color: "#1A0A2E" }}><ClipboardList size={21} /> Commandes ({orders.length})</h2>
       {orders.map(o => {
         const stepIdx = STEPS.indexOf(o.status === "En cours" ? "Reçue" : o.status === "En transit" ? "Expédiée" : o.status);
         const pct = o.status === "Livrée" ? 100 : o.status === "Annulé" ? 0 : Math.max(10, ((stepIdx + 1) / STEPS.length) * 100);
@@ -1269,8 +1230,8 @@ function OrdersPage({ orders, loading }) {
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: 8, marginBottom: 12 }}>
               <div>
                 <div style={{ fontWeight: 800, fontSize: 16, color: "#6B21A8" }}>{o.id}</div>
-                <div style={{ fontSize: 13, color: "#6B7280", marginTop: 3 }}>👤 {o.client_nom} · 📞 {o.client_telephone}</div>
-                <div style={{ fontSize: 12, color: "#9CA3AF", marginTop: 2 }}>📍 {o.client_adresse} · 💳 {o.paiement} · 📅 {o.date} · {o.items} art.</div>
+                <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 13, color: "#6B7280", marginTop: 3 }}><UserRound size={13} /> {o.client_nom} <Phone size={13} /> {o.client_telephone}</div>
+                <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12, color: "#9CA3AF", marginTop: 2 }}><MapPin size={12} /> {o.client_adresse} <CreditCard size={12} /> {o.paiement} <CalendarDays size={12} /> {o.date} · {o.items} art.</div>
               </div>
               <div style={{ textAlign: "right" }}>
                 <div style={{ background: STATUS_COLOR[o.status] + "20", color: STATUS_COLOR[o.status], fontSize: 12, fontWeight: 700, padding: "4px 12px", borderRadius: 99, marginBottom: 4 }}>{o.status}</div>
@@ -1280,7 +1241,7 @@ function OrdersPage({ orders, loading }) {
             {o.status !== "Annulé" && (
               <div style={{ background: "#F5F2FF", borderRadius: 10, padding: "14px 16px" }}>
                 <div style={{ fontSize: 12, color: "#6B21A8", fontWeight: 600, marginBottom: 8 }}>
-                  {o.status === "Livrée" ? "✅ Commande livrée avec succès !" : `⏳ ${o.status === "En cours" ? "Commande en cours de traitement" : "En cours de livraison"}`}
+                                  {o.status === "Livrée" ? <><CircleCheck size={14} /> Commande livrée avec succès !</> : <><Clock3 size={14} /> {o.status === "En cours" ? "Commande en cours de traitement" : "En cours de livraison"}</>}
                 </div>
                 <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 6 }}>
                   {STEPS.map(s => <span key={s} style={{ fontSize: 10, color: "#9CA3AF" }}>{s}</span>)}
@@ -1301,14 +1262,14 @@ function OrdersPage({ orders, loading }) {
 function FavoritesPage({ favorites, onSelect, onToggleFav, onAdd, isFavorite }) {
   if (favorites.length === 0) return (
     <div className="store-favorites store-empty" style={{ textAlign: "center", padding: "80px 20px" }}>
-      <div style={{ fontSize: 60, marginBottom: 16 }}>🤍</div>
+        <Heart size={44} strokeWidth={1.5} style={{ marginBottom: 16 }} />
       <h2 style={{ fontWeight: 800, fontSize: 22, color: "#1A0A2E", marginBottom: 8 }}>Aucun favori</h2>
       <p style={{ color: "#9CA3AF" }}>Ajoutez des produits à vos favoris</p>
     </div>
   );
   return (
     <div className="store-favorites" style={{ maxWidth: 1100, margin: "0 auto", padding: "20px 16px" }}>
-      <h2 style={{ fontWeight: 800, fontSize: 22, marginBottom: 20, color: "#1A0A2E" }}>❤️ Mes favoris ({favorites.length})</h2>
+        <h2 style={{ display: "flex", alignItems: "center", gap: 8, fontWeight: 800, fontSize: 22, marginBottom: 20, color: "#1A0A2E" }}><Heart size={21} /> Mes favoris ({favorites.length})</h2>
       <div className="product-grid" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(220px,1fr))", gap: 16 }}>
         {favorites.map(p => <ProductCard key={p.id} p={p} onSelect={onSelect} onAdd={onAdd} isFavorite={isFavorite} onToggleFav={onToggleFav} />)}
       </div>
@@ -1340,8 +1301,8 @@ function ProfilePage({ user, orders, favorites, onClose, setShowParrainage, supa
     reader.onload = ev => setProfil(p => ({ ...p, avatar_url: ev.target.result }));
     reader.readAsDataURL(file);
     const filename = `avatars/${user.id}-${Date.now()}`;
-    const { error } = await supabase.storage.from("images").upload(filename, file, { upsert: true });
-    if (!error) { const { data } = supabase.storage.from("images").getPublicUrl(filename); setProfil(p => ({ ...p, avatar_url: data.publicUrl })); }
+    const { error } = await supabase.storage.from("image").upload(filename, file, { upsert: true });
+    if (!error) { const { data } = supabase.storage.from("image").getPublicUrl(filename); setProfil(p => ({ ...p, avatar_url: data.publicUrl })); }
   };
 
   return (
@@ -1351,11 +1312,11 @@ function ProfilePage({ user, orders, favorites, onClose, setShowParrainage, supa
       {/* Header */}
       <div style={{ background: "linear-gradient(135deg, #4C1D95, #6B21A8, #D4AF37)", borderRadius: 20, padding: "24px", marginBottom: 16, color: "#fff", display: "flex", alignItems: "center", gap: 16 }}>
         <div style={{ position: "relative", flexShrink: 0 }}>
-          <div style={{ width: 72, height: 72, borderRadius: "50%", background: "rgba(255,255,255,0.2)", overflow: "hidden", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 32, border: "3px solid rgba(255,255,255,0.4)" }}>
-            {profil.avatar_url ? <img src={profil.avatar_url} alt="avatar" style={{ width: "100%", height: "100%", objectFit: "cover" }} /> : "👤"}
+          <div style={{ width: 72, height: 72, borderRadius: "50%", background: "rgba(255,255,255,0.2)", overflow: "hidden", display: "flex", alignItems: "center", justifyContent: "center", border: "3px solid rgba(255,255,255,0.4)" }}>
+            {profil.avatar_url ? <img src={profil.avatar_url} alt="avatar" style={{ width: "100%", height: "100%", objectFit: "cover" }} /> : <UserRound size={32} />}
           </div>
-          <label style={{ position: "absolute", bottom: 0, right: 0, width: 24, height: 24, borderRadius: "50%", background: "#D4AF37", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", fontSize: 12 }}>
-            📷<input type="file" accept="image/*" onChange={handleAvatar} style={{ display: "none" }} />
+          <label style={{ position: "absolute", bottom: 0, right: 0, width: 24, height: 24, borderRadius: "50%", background: "#D4AF37", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}>
+            <ImagePlus size={13} /><input type="file" accept="image/*" onChange={handleAvatar} style={{ display: "none" }} />
           </label>
         </div>
         <div>
@@ -1367,14 +1328,14 @@ function ProfilePage({ user, orders, favorites, onClose, setShowParrainage, supa
 
       {/* Parrainage */}
       <button onClick={() => setShowParrainage(true)} style={{ width: "100%", background: "linear-gradient(135deg, #1A0A2E, #4C1D95)", color: "#fff", border: "none", padding: "13px", borderRadius: 99, fontWeight: 700, fontSize: 15, marginBottom: 14, display: "flex", alignItems: "center", justifyContent: "center", gap: 10 }}>
-        🎁 Programme de parrainage — Gagnez 1 000 FCFA !
+        <Gift size={17} /> Programme de parrainage — Gagnez 1 000 FCFA !
       </button>
 
       {/* Stats */}
       <div className="profile-stats" style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 10, marginBottom: 16 }}>
-        {[{ label: "Commandes", value: orders.length, icon: "📦" }, { label: "Total dépensé", value: fmt(totalSpent), icon: "💰" }, { label: "Favoris", value: favorites.length, icon: "❤️" }].map(s => (
+        {[{ label: "Commandes", value: orders.length, Icon: Package }, { label: "Total dépensé", value: fmt(totalSpent), Icon: CircleDollarSign }, { label: "Favoris", value: favorites.length, Icon: Heart }].map(s => (
           <div key={s.label} style={{ background: "#fff", borderRadius: 12, border: "1px solid #E8E0FF", padding: "14px 10px", textAlign: "center" }}>
-            <div style={{ fontSize: 22, marginBottom: 4 }}>{s.icon}</div>
+            <s.Icon size={21} strokeWidth={1.8} style={{ marginBottom: 4 }} />
             <div style={{ fontWeight: 800, fontSize: 15 }}>{s.value}</div>
             <div style={{ fontSize: 11, color: "#9CA3AF", marginTop: 2 }}>{s.label}</div>
           </div>
@@ -1383,7 +1344,7 @@ function ProfilePage({ user, orders, favorites, onClose, setShowParrainage, supa
 
       {/* Tabs */}
       <div style={{ display: "flex", borderBottom: "1px solid #E8E0FF", marginBottom: 16 }}>
-        {[{ key: "info", label: "Mon compte" }, { key: "edit", label: "✏️ Modifier" }].map(t => (
+        {[{ key: "info", label: "Mon compte" }, { key: "edit", label: <><Pencil size={13} /> Modifier</> }].map(t => (
           <button key={t.key} onClick={() => setTab(t.key)} style={{ padding: "10px 16px", border: "none", background: "transparent", fontWeight: tab === t.key ? 700 : 400, color: tab === t.key ? "#6B21A8" : "#9CA3AF", borderBottom: `2px solid ${tab === t.key ? "#6B21A8" : "transparent"}`, fontSize: 13, marginBottom: -1 }}>{t.label}</button>
         ))}
       </div>
@@ -1391,14 +1352,14 @@ function ProfilePage({ user, orders, favorites, onClose, setShowParrainage, supa
       {tab === "info" && (
         <div style={{ background: "#fff", borderRadius: 14, border: "1px solid #E8E0FF", overflow: "hidden" }}>
           {[
-            { icon: "👤", label: "Nom", value: profil.nom || "Non renseigné" },
-            { icon: "📧", label: "Email", value: user?.email },
-            { icon: "📞", label: "Téléphone", value: profil.telephone || "Non renseigné" },
-            { icon: "📍", label: "Adresse", value: profil.adresse || "Non renseignée" },
-            { icon: "📦", label: "Commandes", value: `${orders.length} commande${orders.length > 1 ? "s" : ""}` },
+            { Icon: UserRound, label: "Nom", value: profil.nom || "Non renseigné" },
+            { Icon: Mail, label: "Email", value: user?.email },
+            { Icon: Phone, label: "Téléphone", value: profil.telephone || "Non renseigné" },
+            { Icon: MapPin, label: "Adresse", value: profil.adresse || "Non renseignée" },
+            { Icon: Package, label: "Commandes", value: `${orders.length} commande${orders.length > 1 ? "s" : ""}` },
           ].map((item, i, arr) => (
             <div key={item.label} style={{ display: "flex", alignItems: "center", gap: 14, padding: "14px 18px", borderBottom: i < arr.length-1 ? "1px solid #F5F2FF" : "none" }}>
-              <span style={{ fontSize: 18 }}>{item.icon}</span>
+              <item.Icon size={17} strokeWidth={1.8} />
               <div><div style={{ fontSize: 11, color: "#9CA3AF" }}>{item.label}</div><div style={{ fontWeight: 600, fontSize: 14, marginTop: 1 }}>{item.value}</div></div>
             </div>
           ))}
@@ -1469,22 +1430,22 @@ function ChatPage({ user, supabase, onBack }) {
   return (
     <div className="store-chat" style={{ maxWidth: 900, margin: "0 auto", padding: "20px 16px" }}>
       <button onClick={onBack} style={{ background: "none", border: "none", color: "#6B21A8", fontSize: 14, cursor: "pointer", marginBottom: 16, fontWeight: 600 }}>← Retour</button>
-      <h2 style={{ fontWeight: 800, fontSize: 22, color: "#1A0A2E", marginBottom: 20 }}>💬 Chat avec les vendeurs</h2>
+      <h2 style={{ display: "flex", alignItems: "center", gap: 8, fontWeight: 800, fontSize: 22, color: "#1A0A2E", marginBottom: 20 }}><MessageCircle size={21} /> Chat avec les vendeurs</h2>
 
       <div style={{ display: "grid", gridTemplateColumns: "260px 1fr", gap: 16, height: 500 }}>
         {/* Liste vendeurs */}
         <div style={{ background: "#fff", borderRadius: 16, border: "1px solid #E8E0FF", overflow: "hidden", display: "flex", flexDirection: "column" }}>
-          <div style={{ padding: "14px 16px", borderBottom: "1px solid #E8E0FF", fontWeight: 700, fontSize: 14, color: "#6B21A8" }}>🏪 Vendeurs</div>
+          <div style={{ display: "flex", alignItems: "center", gap: 7, padding: "14px 16px", borderBottom: "1px solid #E8E0FF", fontWeight: 700, fontSize: 14, color: "#6B21A8" }}><Store size={16} /> Vendeurs</div>
           <div style={{ overflowY: "auto", flex: 1 }}>
             {loading ? <div style={{ padding: 20, color: "#9CA3AF", textAlign: "center" }}>Chargement...</div> :
               vendeurs.map(v => (
                 <div key={v.id} onClick={() => setSelectedVendeur(v)} style={{ padding: "12px 16px", borderBottom: "1px solid #F5F2FF", cursor: "pointer", background: selectedVendeur?.id === v.id ? "#EDE9FE" : "transparent", display: "flex", alignItems: "center", gap: 10 }}>
                   <div style={{ width: 36, height: 36, borderRadius: "50%", background: "linear-gradient(135deg, #6B21A8, #D4AF37)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 16, flexShrink: 0, overflow: "hidden" }}>
-                    {v.logo ? <img src={v.logo} alt={`Logo de ${v.nom_boutique}`} style={{ width: "100%", height: "100%", objectFit: "cover" }} /> : "🏪"}
+                    {v.logo ? <img src={v.logo} alt={`Logo de ${v.nom_boutique}`} style={{ width: "100%", height: "100%", objectFit: "cover" }} /> : <Store size={18} aria-label="Boutique sans logo personnalisé" />}
                   </div>
                   <div>
                     <div style={{ fontWeight: 600, fontSize: 13 }}>{v.nom_boutique}</div>
-                    <div style={{ fontSize: 11, color: "#9CA3AF" }}>📞 {v.whatsapp}</div>
+                    <div style={{ display: "flex", alignItems: "center", gap: 5, fontSize: 11, color: "#9CA3AF" }}><Phone size={12} /> {v.whatsapp}</div>
                   </div>
                 </div>
               ))
@@ -1499,19 +1460,19 @@ function ChatPage({ user, supabase, onBack }) {
             <>
               <div style={{ padding: "14px 16px", borderBottom: "1px solid #E8E0FF", display: "flex", alignItems: "center", gap: 10 }}>
                 <div style={{ width: 36, height: 36, borderRadius: "50%", background: "linear-gradient(135deg, #6B21A8, #D4AF37)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 16, overflow: "hidden" }}>
-                  {selectedVendeur.logo ? <img src={selectedVendeur.logo} alt={`Logo de ${selectedVendeur.nom_boutique}`} style={{ width: "100%", height: "100%", objectFit: "cover" }} /> : "🏪"}
+                  {selectedVendeur.logo ? <img src={selectedVendeur.logo} alt={`Logo de ${selectedVendeur.nom_boutique}`} style={{ width: "100%", height: "100%", objectFit: "cover" }} /> : <Store size={18} aria-label="Boutique sans logo personnalisé" />}
                 </div>
                 <div>
                   <div style={{ fontWeight: 700, fontSize: 15 }}>{selectedVendeur.nom_boutique}</div>
                   <div style={{ fontSize: 11, color: "#9CA3AF" }}>En ligne</div>
                 </div>
-                <a href={`https://wa.me/${selectedVendeur.whatsapp}`} target="_blank" rel="noreferrer" style={{ marginLeft: "auto", background: "#25D366", color: "#fff", padding: "6px 12px", borderRadius: 99, fontSize: 12, textDecoration: "none", fontWeight: 600 }}>📱 WhatsApp</a>
+                <a href={`https://wa.me/${selectedVendeur.whatsapp}`} target="_blank" rel="noreferrer" style={{ marginLeft: "auto", background: "#25D366", color: "#fff", padding: "6px 12px", borderRadius: 99, fontSize: 12, textDecoration: "none", fontWeight: 600 }}>WhatsApp</a>
               </div>
 
               <div style={{ flex: 1, overflowY: "auto", padding: 16, display: "flex", flexDirection: "column", gap: 10 }}>
                 {messages.length === 0 ? (
                   <div style={{ textAlign: "center", margin: "auto", color: "#9CA3AF" }}>
-                    <div style={{ fontSize: 40, marginBottom: 8 }}>💬</div>
+                    <MessageCircle size={34} strokeWidth={1.5} style={{ marginBottom: 8 }} />
                     <div>Commencez la conversation avec {selectedVendeur.nom_boutique}</div>
                   </div>
                 ) : messages.map((m, i) => {
@@ -1539,7 +1500,7 @@ function ChatPage({ user, supabase, onBack }) {
             </>
           ) : (
             <div style={{ display: "flex", alignItems: "center", justifyContent: "center", height: "100%", color: "#9CA3AF", flexDirection: "column", gap: 12 }}>
-              <div style={{ fontSize: 48 }}>💬</div>
+              <MessageCircle size={40} strokeWidth={1.5} />
               <div>Sélectionnez un vendeur pour commencer</div>
             </div>
           )}
@@ -1572,33 +1533,33 @@ function ParrainagePage({ user, supabase, myParrainage, setMyParrainage, onBack 
     <div className="store-referral" style={{ maxWidth: 580, margin: "0 auto", padding: "20px 16px" }}>
       <button onClick={onBack} style={{ background: "none", border: "none", color: "#6B21A8", fontSize: 14, cursor: "pointer", marginBottom: 16, fontWeight: 600 }}>← Retour</button>
       <div style={{ background: "linear-gradient(135deg, #4C1D95, #6B21A8, #D4AF37)", borderRadius: 20, padding: "28px 24px", marginBottom: 16, color: "#fff", textAlign: "center" }}>
-        <div style={{ fontSize: 40, marginBottom: 10 }}>🎁</div>
+        <Gift size={36} strokeWidth={1.6} style={{ marginBottom: 10 }} />
         <h2 style={{ fontWeight: 900, fontSize: 20, marginBottom: 6 }}>Programme de parrainage</h2>
         <p style={{ fontSize: 13, opacity: 0.85 }}>Invitez vos amis et gagnez <strong>1 000 FCFA</strong> par ami qui commande !<br />Votre ami reçoit <strong>500 FCFA</strong> de réduction.</p>
       </div>
 
       {!myParrainage ? (
         <div style={{ background: "#fff", borderRadius: 16, border: "1px solid #E8E0FF", padding: "24px", textAlign: "center" }}>
-          <button onClick={createCode} style={{ background: "linear-gradient(135deg, #6B21A8, #4C1D95)", color: "#fff", border: "none", padding: "13px 28px", borderRadius: 99, fontWeight: 700, fontSize: 15 }}>🎁 Créer mon code</button>
+          <button onClick={createCode} style={{ background: "linear-gradient(135deg, #6B21A8, #4C1D95)", color: "#fff", border: "none", padding: "13px 28px", borderRadius: 99, fontWeight: 700, fontSize: 15 }}><Gift size={17} /> Créer mon code</button>
         </div>
       ) : (
         <>
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 10, marginBottom: 14 }}>
-            {[{ label: "Amis parrainés", value: filleuls.length, icon: "👥" }, { label: "Gains totaux", value: fmt(myParrainage.gains_total || 0), icon: "💰" }, { label: "Mon code", value: myParrainage.code, icon: "🎯" }].map(s => (
+            {[{ label: "Amis parrainés", value: filleuls.length, Icon: UsersRound }, { label: "Gains totaux", value: fmt(myParrainage.gains_total || 0), Icon: CircleDollarSign }, { label: "Mon code", value: myParrainage.code, Icon: TicketCheck }].map(s => (
               <div key={s.label} style={{ background: "#fff", borderRadius: 12, border: "1px solid #E8E0FF", padding: "14px 10px", textAlign: "center" }}>
-                <div style={{ fontSize: 20, marginBottom: 4 }}>{s.icon}</div>
+                <s.Icon size={20} strokeWidth={1.8} style={{ marginBottom: 4 }} />
                 <div style={{ fontWeight: 800, fontSize: 12, color: "#6B21A8" }}>{s.value}</div>
                 <div style={{ fontSize: 10, color: "#9CA3AF", marginTop: 2 }}>{s.label}</div>
               </div>
             ))}
           </div>
           <div style={{ background: "#fff", borderRadius: 14, border: "1px solid #E8E0FF", padding: "16px", marginBottom: 10 }}>
-            <div style={{ fontWeight: 600, fontSize: 14, marginBottom: 10 }}>🔗 Votre lien de parrainage</div>
+            <div style={{ display: "flex", alignItems: "center", gap: 7, fontWeight: 600, fontSize: 14, marginBottom: 10 }}><Link2 size={16} /> Votre lien de parrainage</div>
             <div style={{ display: "flex", gap: 8, marginBottom: 10 }}>
               <div style={{ flex: 1, padding: "10px 14px", background: "#F5F2FF", borderRadius: 10, fontSize: 12, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{shareLink}</div>
               <button onClick={copyLink} style={{ background: copied ? "#059669" : "#1A0A2E", color: "#fff", border: "none", padding: "10px 16px", borderRadius: 10, fontWeight: 600, fontSize: 13 }}>{copied ? "✓" : "Copier"}</button>
             </div>
-            <button onClick={shareWA} style={{ width: "100%", background: "#25D366", color: "#fff", border: "none", padding: "12px", borderRadius: 99, fontWeight: 700, fontSize: 14 }}>💬 Partager sur WhatsApp</button>
+            <button onClick={shareWA} style={{ width: "100%", background: "#25D366", color: "#fff", border: "none", padding: "12px", borderRadius: 99, fontWeight: 700, fontSize: 14 }}><MessageCircle size={16} /> Partager sur WhatsApp</button>
           </div>
         </>
       )}
@@ -1668,6 +1629,7 @@ export default function App() {
   const [promoCode, setPromoCode]       = useState("");
   const [promoDiscount, setPromoDiscount] = useState(0);
   const [promoLabel, setPromoLabel]     = useState("");
+  const [referralCode, setReferralCode] = useState("");
   const [points, setPoints]             = useState(0);
   const [toast, setToast]               = useState("");
 
@@ -1692,7 +1654,7 @@ export default function App() {
     const ref      = params.get("ref");
     const suivi    = params.get("suivi");
     if (boutique) setVendorPage({ slug: boutique });
-    if (ref) setPromoCode(ref);
+    if (ref) setReferralCode(ref.trim().toUpperCase());
     if (suivi) setPage("tracking");
   }, []);
 
@@ -1746,13 +1708,13 @@ export default function App() {
   const toggleFavorite = (p) => setFavorites(f => f.find(i => i.id === p.id) ? f.filter(i => i.id !== p.id) : [...f, p]);
   const isFavorite     = (id) => favorites.some(f => f.id === id);
 
-  const addRecentlyViewed = useCallback((product) => {
+  const addRecentlyViewed = (product) => {
     if (!product || !product.id) return;
     setRecentlyViewed(prev => {
       const next = [product, ...prev.filter(item => item.id !== product.id)].slice(0, 4);
       return next;
     });
-  }, []);
+  };
 
   const openProduct = (product) => {
     addRecentlyViewed(product);
@@ -1761,8 +1723,13 @@ export default function App() {
 
   // Promo
   const applyPromo = (code) => {
-    const promo = PROMO_CODES[code];
-    if (promo) { setPromoCode(code); setPromoDiscount(promo.discount); setPromoLabel(promo.label); showToast(`✓ Code ${code} appliqué — ${promo.label}`); }
+    const normalizedCode = code.trim().toUpperCase();
+    const promo = promos.find(item => item.actif && item.code === normalizedCode);
+    if (promo) {
+      const discount = Number(promo.reduction);
+      const label = promo.description || `${discount}% de réduction`;
+      setPromoCode(normalizedCode); setPromoDiscount(discount); setPromoLabel(label); showToast(`✓ Code ${normalizedCode} appliqué — ${label}`);
+    }
     else showToast("✗ Code promo invalide");
   };
   const removePromo = () => { setPromoCode(""); setPromoDiscount(0); setPromoLabel(""); };
@@ -1780,6 +1747,7 @@ export default function App() {
           phone: form.phone,
           address: form.address,
           promoCode,
+          referralCode,
           items: cart.map(item => ({ id: item.id, quantity: item.qty })),
         }),
       });
@@ -1795,8 +1763,9 @@ export default function App() {
       }).join("\n\n");
       const msg = `🛍 *NOUVELLE COMMANDE — Marché+*\n\n👤 Client : ${form.name}\n📞 Téléphone : ${form.phone}\n📍 Adresse : ${form.address}\n💵 Paiement : À la livraison\n\n${orderSummary}\n\n💰 TOTAL : ${fmt(total)}${promoCode ? `\n🏷 Code promo : ${promoCode}` : ""}\n\nMerci pour votre commande !`;
 
-      setCart([]); removePromo();
+      setCart([]); removePromo(); setReferralCode("");
       fetchOrders();
+      setPage("orders");
       window.location.href = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(msg)}`;
     } catch (error) {
       alert(error.message || "Erreur lors de la création de la commande");
@@ -1881,7 +1850,7 @@ export default function App() {
       {!showProfile && !showParrainage && !vendorPage && page === "payment"  && <PaymentPage cart={cart} onConfirm={placeOrder} promoDiscount={promoDiscount} promoCode={promoCode} />}
       
      {!showProfile && !showParrainage && !vendorPage && page === "orders"   && <OrdersPage orders={orders} loading={loadingOrders} />}
-        {!showProfile && !showParrainage && !vendorPage && page === "tracking"  && <TrackingPage supabase={supabase} user={user} />}
+        {!showProfile && !showParrainage && !vendorPage && page === "tracking"  && <TrackingPage supabase={supabase} />}
       {!showProfile && !showParrainage && !vendorPage && page === "favorites" && <FavoritesPage favorites={favorites} onSelect={setSelectedProduct} onToggleFav={toggleFavorite} onAdd={addToCart} isFavorite={isFavorite} />}
 
       {/* Profile */}
@@ -1893,14 +1862,7 @@ export default function App() {
 
       {/* Vendor */}
       {vendorPage === "register" && <VendorRegister supabase={supabase} user={user} onDone={(v) => { setMyVendor(v); setVendorPage("dashboard"); }} onBack={() => setVendorPage(null)} />}
-      {vendorPage === "dashboard" && myVendor?.statut === "approuve" && <VendorDashboard supabase={supabase} vendor={myVendor} onBack={() => setVendorPage(null)} user={user} />}
-      {vendorPage === "dashboard" && myVendor && myVendor.statut !== "approuve" && (
-        <div style={{ maxWidth: 560, margin: "48px auto", padding: 24, textAlign: "center", background: "#fff", borderRadius: 16, border: "1px solid #E8E0FF" }}>
-          <h2 style={{ marginBottom: 10 }}>{myVendor.statut === "suspendu" ? "Boutique suspendue" : "Demande en attente"}</h2>
-          <p style={{ color: "#6B7280", marginBottom: 20 }}>{myVendor.statut === "suspendu" ? "Contactez Marché+ pour plus d’informations." : "Votre boutique sera accessible après validation par Marché+."}</p>
-          <button onClick={() => setVendorPage(null)} style={{ border: 0, borderRadius: 8, padding: "10px 18px", background: "#0F9D68", color: "#fff", fontWeight: 700 }}>Retour à la boutique</button>
-        </div>
-      )}
+      {vendorPage === "dashboard" && myVendor && <VendorDashboard supabase={supabase} vendor={myVendor} onBack={() => setVendorPage(null)} user={user} />}
       {vendorPage && typeof vendorPage === "object" && vendorPage.slug && <VendorShopPage supabase={supabase} slug={vendorPage.slug} onAdd={addToCart} onBack={() => { setVendorPage(null); window.history.replaceState({}, "", "/"); }} />}
 
       {/* Bottom Nav */}
@@ -1910,9 +1872,11 @@ export default function App() {
       <FloatingWA />
       <Toast />
       {/* Footer */}
-      {page === "home" && !selectedProduct && !showProfile && !vendorPage && !showParrainage && (
+      {!showProfile && !vendorPage && !showParrainage && (
         <div style={{ background: "#1A0A2E", color: "rgba(255,255,255,0.6)", textAlign: "center", padding: "20px 16px", fontSize: 12, marginTop: 40 }}>
           <div style={{ marginBottom: 8 }}>
+            <span onClick={() => setPage("conditions")} style={{ color: "#D4AF37", cursor: "pointer", fontWeight: 600 }}>Conditions d'utilisation</span>
+            {" · "}
             <a href={`https://wa.me/${WHATSAPP}`} target="_blank" rel="noreferrer" style={{ color: "rgba(255,255,255,0.6)", textDecoration: "none" }}>Contact WhatsApp</a>
           </div>
           <div>© {new Date().getFullYear()} Marché+ Mali — Tous droits réservés</div>
