@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { createClient } from "@supabase/supabase-js";
-import { BadgeCheck, BadgePercent, Banknote, BriefcaseBusiness, CalendarDays, CheckCircle2, CircleCheck, CircleX, ClipboardList, Clock3, CreditCard, Gift, Heart, ImagePlus, Link2, LogOut, Mail, MapPin, Megaphone, Menu, MessageCircle, Moon, Package, Pencil, Phone, Search, ShieldCheck, ShoppingBag, ShoppingCart, Smartphone, Sparkles, Star, Store, Sun, Tag, TicketCheck, Trash2, Truck, UserRound, UsersRound, Zap } from "lucide-react";
+import { BadgeCheck, BadgePercent, Banknote, BriefcaseBusiness, CalendarDays, CheckCircle2, CircleCheck, CircleDollarSign, CircleX, ClipboardList, Clock3, CreditCard, Gift, Heart, House, ImagePlus, Link2, LogOut, Mail, MapPin, Megaphone, Menu, MessageCircle, Moon, Package, Pencil, Phone, Search, ShieldCheck, ShoppingBag, ShoppingCart, Smartphone, Sparkles, Star, Store, Sun, Tag, TicketCheck, Trash2, Truck, UserRound, UsersRound, Zap } from "lucide-react";
 import { VendorRegister, VendorDashboard, VendorShopPage } from "./components/VendorSystem";
 
 const SUPABASE_URL  = import.meta.env.VITE_SUPABASE_URL;
